@@ -129,6 +129,14 @@ PlasmoidItem {
         }
     }
 
+    fullRepresentation: FullPopup {
+        id: fullPopup
+        appletroot: root
+    }
+
+    property var networkicon: ""
+    property var volumeicon: ""
+
     compactRepresentation: MouseArea {
         // filling the ideas here, AI is allowed
 
@@ -143,10 +151,24 @@ PlasmoidItem {
         onPressed: wasExpanded = root.expanded
         onClicked: root.expanded = !wasExpanded
 
-        ColumnLayout {
+        RowLayout {
             id: plasmoidRow
             anchors.centerIn: parent
-            spacing: 2
+            spacing: 4
+            
+            Kirigami.Icon {
+                id: wifiicon
+                Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
+                Layout.preferredHeight: Layout.preferredWidth
+                source: networkicon
+            }
+
+            Kirigami.Icon {
+                id: sound
+                Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
+                Layout.preferredHeight: Layout.preferredWidth
+                source: volumeicon
+            }
 
             PlasmaComponents.Label {
                 // Uses the timer-updated global date property from root
@@ -157,22 +179,10 @@ PlasmoidItem {
                 }
                 color: Kirigami.Theme.textColor
                 font.pixelSize: 13
-                font.weight: Font.Normal
-                Layout.alignment: Qt.AlignHCenter
-            }
-            PlasmaComponents.Label {
-                // make sure our buddies over the US gets the date by typing the format in
-                text: Qt.formatDateTime(root.currentDate, Plasmoid.configuration.dateFormat)
-                color: Kirigami.Theme.textColor
-                opacity: 0.7
-                font.pixelSize: 11
+                font.weight: Font.Bold
                 Layout.alignment: Qt.AlignHCenter
             }
         }
-    }
-    fullRepresentation: FullPopup {
-        id: fullPopup
-        appletroot: root
     }
 
     // Updates a global date object every second for both views

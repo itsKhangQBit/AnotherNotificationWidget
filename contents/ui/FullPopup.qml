@@ -23,6 +23,18 @@ id: fullPopup
     Layout.minimumHeight: fullPopup.implicitHeight + Kirigami.Units.smallSpacing
     property var appletroot: "root"
 
+    Binding {
+        target: fullPopup.appletroot
+        property: "networkicon"
+        value: wifistuff.getNetworkIcon()
+    }
+
+    Binding {
+        target: fullPopup.appletroot
+        property: "volumeicon"
+        value: volumeControl.getVolumeIcon()
+    }
+
     function qtOpexExternal(id, urls) {
         var itemIndex = win11Notif.index(id, 0);
 
@@ -583,7 +595,7 @@ id: fullPopup
 
                         let bashedstatus = "bash << 'EOF'\n" + wifistat + "\nEOF";
 
-                        let moreState = `LC_ALL=C nmcli -t -f DEVICE,TYPE,STATE,CONNECTION device status | awk -F: '$2!="loopback" && $2!="bridge" && $2!="wifi-p2p" {gsub(/"/,"\\\\\\"",$4); s=s (s?",":"") "{\\"device\\":\\""$1"\\",\\"type\\":\\""$2"\\",\\"state\\":\\""$3"\\",\\"connection\\":\\""$4"\\"}"} END{print "["s"]"}'`;
+                        let moreState = `LC_ALL=C nmcli -t -f DEVICE,TYPE,STATE,CONNECTION device status`;
 
                         //console.log(wifilist, "\n", bashedstatus)
 
@@ -595,12 +607,17 @@ id: fullPopup
                         connectSource("nmcli radio wifi")
                     }
                     function getPrimaryConnection(rawOutput) {
-                        let devices = [];
-                        try {
-                            devices = JSON.parse(rawOutput);
-                        } catch (e) {
-                            return null;
-                        }
+                        let lines = rawOutput.trim().split("\n");
+                        let devices = lines.map(line => {
+                            // nmcli -t escape dấu ':' thành '\:', ta đổi tạm để split chính xác
+                            let parts = line.replace(/\\:/g, "##").split(":");
+                            return {
+                                device: parts[0].replace(/##/g, ":"),
+                                type: parts[1].replace(/##/g, ":"),
+                                state: parts[2].replace(/##/g, ":"),
+                                connection: (parts[3] || "").replace(/##/g, ":")
+                            };
+                        });
 
                         if (!devices || devices.length === 0) return null;
 
@@ -704,17 +721,20 @@ id: fullPopup
                         onMoved: controller.setbright(value)
                     }
                 }
+                
                 RowLayout {
+                    id: volumeControl
+                    function getVolumeIcon() { // feeling camelCase
+                        if (quickControls.mute) return "audio-volume-muted-symbolic"
+                            if (volSlider.value >= 66) return "audio-volume-high-symbolic"
+                                if (volSlider.value >= 33) return "audio-volume-medium-symbolic"
+                                    if (volSlider.value >= 0) return "audio-volume-low-symbolic"
+                                        return "audio-volume-muted-symbolic"
+                    }
                     PlasmaComponents.ToolButton {
                         checkable: true
                         checked: quickControls.mute
-                        icon.name: {
-                            if (quickControls.mute) return "audio-volume-muted-symbolic"
-                                if (volSlider.value >= 66) return "audio-volume-high-symbolic"
-                                    if (volSlider.value >= 33) return "audio-volume-medium-symbolic"
-                                        if (volSlider.value >= 0) return "audio-volume-low-symbolic"
-                                            return "audio-volume-muted-symbolic"
-                        }
+                        icon.name: volumeicon
                         PlasmaComponents.ToolTip {
                             text: i18n("Mute")
                         }
@@ -733,8 +753,11 @@ id: fullPopup
                 ColumnLayout {
                     id: wifistuff
 
-                    function getNetworkIcon(primary, signalStrength = 100) {
+                    function getNetworkIcon() {
                         // 1. Không tìm thấy card mạng nào
+                        let primary = quickControls.wifimorestate
+                        let signalStrength = quickControls.wifistat.signal
+                        console.log(primary)
                         if (!primary) return "network-offline";
 
                         let type = primary.type;
@@ -820,7 +843,7 @@ id: fullPopup
                                     anchors.centerIn: parent
                                     width: Kirigami.Units.iconSizes.smallMedium
                                     height: width
-                                    source: wifistuff.getNetworkIcon(quickControls.wifimorestate)
+                                    source: networkicon
                                 }
                             }
                             Rectangle {
