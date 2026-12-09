@@ -40,7 +40,7 @@ PlasmoidItem {
             Component.onCompleted: {
                 if (onTaskbar && !root.expanded) createToast(model);
 
-                /*
+                
                 console.log("--- Obj property ---");
                 for (var prop in model) {
                     try {
@@ -124,7 +124,7 @@ PlasmoidItem {
                     }
                 } else {
                     console.log("Hints might be undefined");
-                }*/
+                }
             }
         }
     }

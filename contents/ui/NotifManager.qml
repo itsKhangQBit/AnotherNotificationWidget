@@ -7,7 +7,7 @@ QtObject {
     property var toastList: []
     readonly property int toastHeight: 120
     readonly property int spacing: Kirigami.Units.smallSpacing
-    property var panelHeight: 50
+    property var panelHeight: 52
     property real screenGeometry: 1920
 
     function regToast(toast) {

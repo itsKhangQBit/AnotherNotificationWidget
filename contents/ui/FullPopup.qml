@@ -4,11 +4,16 @@ import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PlasmaComponents
+import org.kde.coreaddons 1.0 as KCoreAddons
 import org.kde.kirigami as Kirigami
 import Qt5Compat.GraphicalEffects 1.15
 import org.kde.notificationmanager as NotificationManager
 import org.kde.plasma.plasma5support as Plasma5Support
+import "funcs.js" as Funcs
+import "qmlcomponents" as Components
 import org.kde.plasma.networkmanagement as PlasmaNM
+import org.kde.networkmanager as NMQt
+import org.kde.kcmutils as KCMUtils
 
 // This source code was made with Rubber Duck Debugging™ (joke, the Duck is an AI and I roasted the duck for dinner..!?)
 
@@ -26,13 +31,30 @@ id: fullPopup
     Binding {
         target: fullPopup.appletroot
         property: "networkicon"
-        value: wifistuff.getNetworkIcon()
+        value: network.activeConnectionIcon
     }
 
     Binding {
         target: fullPopup.appletroot
         property: "volumeicon"
         value: volumeControl.getVolumeIcon()
+    }
+
+    Components.Network {
+        id: network
+    }
+
+    Component {
+        id: networkModelComponent
+        PlasmaNM.NetworkModel {}
+    }
+
+    property PlasmaNM.NetworkModel connectionModel: null
+
+    property var testmodel: null
+
+    Component.onCompleted: {
+        fullPopup.connectionModel = networkModelComponent.createObject(networkPage);
     }
 
     function qtOpexExternal(id, urls) {
@@ -53,8 +75,18 @@ id: fullPopup
         id: wifiListModel
     }
 
+    function removewifi(bssid) {
+        for (let wifiselected = 0; wifiselected < wifiListModel.count; wifiselected++) {
+            if (wifiListModel.get(wifiselected).bssid === bssid) {
+                wifiListModel.remove(wifiselected);
+                break;
+            }
+        }
+    }
+
     // luckily the commands already parsed stuff for us!
     function updateWeeFeelist(parsedList) {
+        return;
         try {
             let wifis = [];
             let bssids = parsedList.map(item => item.bssid) // we can map!?
@@ -135,15 +167,6 @@ id: fullPopup
         }
     }
 
-    function removewifi(bssid) {
-        for (let wifiselected = 0; wifiselected < wifiListModel.count; wifiselected++) {
-            if (wifiListModel.get(wifiselected).bssid === bssid) {
-                wifiListModel.remove(wifiselected);
-                break;
-            }
-        }
-    }
-
     ColumnLayout {
         id: mainLayout
         anchors.fill: parent
@@ -158,7 +181,7 @@ id: fullPopup
             PlasmaComponents.Label {
                 text: i18n("Notifications")
                 font.bold: true
-                font.pixelSize: Kirigami.Units.gridUnit * 1.1
+                font.pixelSize: Kirigami.Theme.defaultFont.pointSize * 1.5
             }
 
             Item { Layout.fillWidth: true }
@@ -175,7 +198,10 @@ id: fullPopup
                     }
                 }
                 onClicked: {
-                    win11Notif.clear(NotificationManager.Notifications.ClearExpired) // func from qmltypes file of course, we clear all here
+                    for (let i = notifListView.count - 1; i >= 0; --i) {
+                        win11Notifications.close(win11Notifications.index(i, 0))
+                    }
+                    //win11Notif.clear(NotificationManager.Notifications.ClearExpired) // func from qmltypes file of course, we clear all here
                 }
             }
         }
@@ -225,22 +251,21 @@ id: fullPopup
                     }
 
                     add: Transition {
-                        NumberAnimation { properties: "height"; duration: 200; from: 0; easing.type: Easing.OutQuad }
-                        NumberAnimation { properties: "opacity"; duration: 200; from: 0; easing.type: Easing.OutQuad }
+                        NumberAnimation { properties: "opacity"; duration: 200; from: 0; easing.type: Easing.OutExpo }
                     }
 
                     remove: Transition {
-                        NumberAnimation { properties: "height"; duration: 200; to: 0; easing.type: Easing.OutQuad }
-                        NumberAnimation { properties: "opacity"; duration: 200; to: 0; easing.type: Easing.OutQuad }
+                        NumberAnimation { properties: "x"; duration: 200; to: 0; easing.type: Easing.OutExpo }
+                        NumberAnimation { properties: "opacity"; duration: 200; to: 0; easing.type: Easing.OutExpo }
                     }
 
-                    // smart scrolling so you don't get kicked to the top by One- no, by the goddamn list view (BFDI fan caught in 4k)
+                    // smart scrolling so you don't get kicked to the top by the list view when refreshed
                     Connections {
                         target: win11Notifications
 
                         function onRowsInserted(parentIndex, first, last) {
                             if (!notifDisplay.userReading && !notifListView.atYBeginning) { // now i know more properties
-                                notifListView.positionViewAtBeginning() // so we have (M)anims (3b1b)
+                                notifListView.positionViewAtBeginning() // so we have (M)anims (3b1b) // no we didn't
                             }
                         }
                     }
@@ -279,22 +304,23 @@ id: fullPopup
                             return Math.max(contents.implicitHeight + Kirigami.Units.largeSpacing * 2, noExpandHeight)
                         }
 
-                        color: Kirigami.Theme.backgroundColor
+                        color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.3)
                         radius: 4
-                        border.color: Kirigami.Theme.alternateBackgroundColor
+                        border.color: Qt.alpha(Kirigami.Theme.alternateBackgroundColor, 0.5)
 
                         Component.onCompleted: {
                             opacity = Qt.binding(() => 1)
                         }
 
                         // animationsssss
-                        Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutQuad } }
-                        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutQuad } }
-                        Behavior on scale { NumberAnimation { duration: 100; easing.type: Easing.OutQuad } }
+                        Behavior on y { NumberAnimation { duration: 160; easing.type: Easing.OutExpo } }
+                        Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.InExpo } }
+                        Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.InExpo } }
+                        Behavior on scale { NumberAnimation { duration: 80; easing.type: Easing.OutExpo } }
 
                         Timer {
                             id: delayDelete
-                            interval: 210
+                            interval: 200
                             onTriggered: {
                                 win11Notifications.close(win11Notifications.index(index, 0))
                             }
@@ -308,14 +334,20 @@ id: fullPopup
                             preventStealing: true
                             propagateComposedEvents: true
 
-                            Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutQuad } }
+                            Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.InExpo } }
 
                             onPressed: {
-                                delegateRoot.scale = 0.95
+                                delegateRoot.scale = 0.9
                             }
                             onClicked: {
-                                if (model.hasDefaultAction) win11Notif.invokeDefaultAction(win11Notif.index(model.index, 0), behavior)
-                                else qtOpexExternal(model.index, model.urls)
+                                if (root.model.hasDefaultAction) {
+                                    win11Notif.invokeDefaultAction(win11Notif.index(model.index, 0), NotificationManager.Notifications.Close)
+                                }
+                                else try {
+                                    win11Notif.invokeAction(win11Notif.index(model.index, 0), model.actionNames[1], NotificationManager.Notifications.Close)
+                                } catch(e) {
+                                    qtOpexExternal(model.index, model.urls)
+                                }
                             }
                             onReleased: { delegateRoot.scale = 1.0 }
                             onCanceled: { delegateRoot.scale = 1.0 }
@@ -401,16 +433,17 @@ id: fullPopup
                                         property bool expandDelegate: false
                                         PlasmaComponents.ToolButton {
                                             icon.name: "window-close"
-                                            Layout.fillHeight: true
+                                            Layout.alignment: Qt.AlignTop
                                             onClicked: {
                                                 if (typeof win11Notif !== "undefined") { // no nullify
                                                     delegateRoot.opacity = 0
-                                                    delegateRoot.height = 0
+                                                    delegateRoot.x += delegateRoot.width + Kirigami.Units.gridUnit
                                                     delayDelete.start()
                                                 }
                                             }
                                         }
                                         PlasmaComponents.ToolButton {
+                                            Layout.alignment: Qt.AlignBottom
                                             icon.name: toolButtons.expandDelegate ? "arrow-up-symbolic" : "arrow-down-symbolic"
                                             visible: notifContents.truncated ? true : toolButtons.expandDelegate // this is more readable
                                             onClicked: toolButtons.expandDelegate = !toolButtons.expandDelegate
@@ -487,28 +520,65 @@ id: fullPopup
         Item { // gotta do item for overlaying menus...
             id: quickpages
             Layout.fillWidth: true
-            implicitHeight: Math.max(fullPopup.implicitHeight / 9 * 4, quickControls.implicitHeight, wifiheaders.implicitHeight + 96)
+            implicitHeight: Math.max(quickControls.implicitHeight * 1.5, 240)
 
             // this shi too complex, i am adding bluetooth page in the future so need a function to switch page
-
             function switchPageto(page) {
                 if (mainLayout.quickpage === mainLayout.bufferpage) return;
                 mainLayout.bufferpage = page;
                 mainLayout.quickpage = "";
             }
 
+            NetworkPg {
+                id: networkPage
+                mainLayout: mainLayout
+                network: network
+                quickpages: quickpages
+                visible: opacity > 0
+                opacity: mainLayout.quickpage === "wifi" ? 1 : 0
+                height: parent.height
+                width: parent.width
+                Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.Linear; onRunningChanged: if (!running && quickControls.opacity === 0 && mainLayout.bufferpage !== "") { mainLayout.quickpage = mainLayout.bufferpage; mainLayout.bufferpage = "" } } }
+                x: mainLayout.quickpage === "wifi" ? 0 : fullPopup.width
+                Behavior on x {
+                    NumberAnimation {
+                        duration: mainLayout.quickpage === "wifi" ? 150 : 0
+                        easing.type: Easing.InExpo
+                    }
+                }
+            }
+
+            VolumePage {
+                id: volumePage
+                mainLayout: mainLayout
+                network: network
+                quickpages: quickpages
+                visible: opacity > 0
+                opacity: mainLayout.quickpage === "sound" ? 1 : 0
+                height: parent.height
+                width: parent.width
+                Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.Linear; onRunningChanged: if (!running && quickControls.opacity === 0 && mainLayout.bufferpage !== "") { mainLayout.quickpage = mainLayout.bufferpage; mainLayout.bufferpage = "" } } }
+                x: mainLayout.quickpage === "sound" ? 0 : fullPopup.width
+                Behavior on x {
+                    NumberAnimation {
+                        duration: mainLayout.quickpage === "sound" ? 150 : 0
+                        easing.type: Easing.InExpo
+                    }
+                }
+            }
+
             ColumnLayout {
                 id: quickControls
                 visible: opacity > 0
                 opacity: mainLayout.quickpage === "main" ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutQuad; onRunningChanged: if (!running && quickControls.opacity === 0 && mainLayout.bufferpage !== "") { mainLayout.quickpage = mainLayout.bufferpage; mainLayout.bufferpage = "" } } }
+                Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.Linear; onRunningChanged: if (!running && quickControls.opacity === 0 && mainLayout.bufferpage !== "") { mainLayout.quickpage = mainLayout.bufferpage; mainLayout.bufferpage = "" } } }
                 x: mainLayout.quickpage === "main" ? 0 : -fullPopup.width
                 height: parent.height
                 width: parent.width
                 Behavior on x {
                     NumberAnimation {
                         duration: mainLayout.quickpage === "main" ? 150 : 0
-                        easing.type: Easing.InQuad
+                        easing.type: Easing.InExpo
                     }
                 }
                 property int brightness: 5000 //default
@@ -522,8 +592,6 @@ id: fullPopup
                 Component.onCompleted: {
                     controller.getbright()
                     controller.getvol()
-                    controller.getwifistat()
-                    controller.getwifionoff()
                     /*
                     for (var prop in networkHandler) {
                         try {
@@ -564,6 +632,17 @@ id: fullPopup
                     function setmute(bool) {
                         connectSource("pactl set-sink-mute @DEFAULT_SINK@ " + bool)
                     }
+                    function getbright() {
+                        connectSource("qdbus org.kde.Solid.PowerManagement /org/kde/Solid/PowerManagement/Actions/BrightnessControl org.kde.Solid.PowerManagement.Actions.BrightnessControl.brightness")
+                    }
+                    function getvol() {
+                        connectSource("pactl get-sink-volume @DEFAULT_SINK@")
+                        connectSource("pactl get-sink-mute @DEFAULT_SINK@")
+                    }
+                    function refreshwifi() {
+                        connectSource("nmcli device wifi rescan")
+                    }
+                    /*
                     function setwifionoff(bool) {
                         let status = bool ? "on" : "off"
                         connectSource("nmcli radio wifi " + status)
@@ -575,16 +654,6 @@ id: fullPopup
                     }
                     function disconnectwifi(ssidistring) {
                         connectSource("nmcli connection down id " + ssidistring)
-                    }
-                    function refreshwifi() {
-                        connectSource("nmcli device wifi rescan")
-                    }
-                    function getbright() {
-                        connectSource("qdbus org.kde.Solid.PowerManagement /org/kde/Solid/PowerManagement/Actions/BrightnessControl org.kde.Solid.PowerManagement.Actions.BrightnessControl.brightness")
-                    }
-                    function getvol() {
-                        connectSource("pactl get-sink-volume @DEFAULT_SINK@")
-                        connectSource("pactl get-sink-mute @DEFAULT_SINK@")
                     }
                     function getwifistat() {
                         let wifilist = `nmcli -g SSID,BSSID,SIGNAL,SECURITY device wifi list | awk '{gsub(/\\\\:/,"\\1"); split($0,a,":"); if(a[3]~/^[0-9]+$/){gsub("\\1",":",a[1]); gsub("\\1",":",a[2]); gsub(/"/,"\\\\\\"",a[1]); s=s (s?",":"") "{\\"ssid\\":\\""a[1]"\\",\\"bssid\\":\\""a[2]"\\",\\"signal\\":"a[3]",\\"security\\":\\""a[4]"\\"}"}} END{print "["s"]"}'`;
@@ -646,6 +715,7 @@ id: fullPopup
                         devices.sort((a, b) => getScore(b) - getScore(a));
                         return devices[0];
                     }
+                    */
                     onNewData: (sourceName, data) => {
                         if (sourceName.endsWith(".brightness")) {
                             quickControls.brightness = parseInt(data["stdout"], 10)
@@ -688,10 +758,11 @@ id: fullPopup
                     onTriggered: {
                         controller.getbright()
                         controller.getvol()
-                        controller.getwifionoff()
+                        //controller.getwifionoff()
                     }
                 }
 
+                /*
                 Timer {
                     interval: 10000
                     running: quickControls.wifi
@@ -700,10 +771,15 @@ id: fullPopup
                         controller.getwifistat()
                     }
                     onRunningChanged: {
-                        if (wifipage.userPasstyping) return
+                        if (networkPage.userPasstyping) return
                         else if (running) controller.getwifistat()
                         else quickControls.wifistat = { "ssid": "", "bssid": "", "signal": 0, "security": "" }
                     }
+                }*/
+                PlasmaComponents.Label {
+                    text: i18n("Quick Controls")
+                    font.bold: true
+                    font.pixelSize: Kirigami.Theme.defaultFont.pointSize * 1.5
                 }
 
                 RowLayout {
@@ -711,6 +787,11 @@ id: fullPopup
                         source: (brightSlider.value >= 50) ? "brightness-high-symbolic" : "brightness-low-symbolic"
                         width: 16
                         height: width
+                    }
+                    PlasmaComponents.Label {
+                        text: brightSlider.value / 100 + "%"
+                        Layout.preferredWidth: Kirigami.Theme.defaultFont.pointSize * 4
+                        font.pixelSize: 14
                     }
                     PlasmaComponents.Slider {
                         id: brightSlider
@@ -740,6 +821,11 @@ id: fullPopup
                         }
                         onToggled: controller.setmute(checked)
                     }
+                    PlasmaComponents.Label {
+                        text: volSlider.value + "%"
+                        Layout.preferredWidth: Kirigami.Theme.defaultFont.pointSize * 4
+                        font.pixelSize: 14
+                    }
                     PlasmaComponents.Slider {
                         id: volSlider
                         Layout.fillWidth: true
@@ -747,6 +833,10 @@ id: fullPopup
                         to: 100 // dbus says 10000 so I'll set 10000
                         stepSize: 1
                         onMoved: controller.setvol(value)
+                    }
+                    PlasmaComponents.ToolButton {
+                        icon.name: "arrow-right-symbolic"
+                        onClicked: quickpages.switchPageto("sound")
                     }
                 }
 
@@ -839,11 +929,11 @@ id: fullPopup
                                 }
                                 Kirigami.Icon {
                                     id: wifiswitchicon
-                                    Behavior on scale { NumberAnimation { duration: 100; easing.type: Easing.OutQuad } }
+                                    Behavior on scale { NumberAnimation { duration: 100; easing.type: Easing.OutExpo } }
                                     anchors.centerIn: parent
                                     width: Kirigami.Units.iconSizes.smallMedium
                                     height: width
-                                    source: networkicon
+                                    source: network.activeConnectionIcon
                                 }
                             }
                             Rectangle {
@@ -885,7 +975,7 @@ id: fullPopup
                                 Kirigami.Icon {
                                     id: wifilisticon
                                     anchors.centerIn: parent
-                                    Behavior on scale { NumberAnimation { duration: 100; easing.type: Easing.OutQuad } }
+                                    Behavior on scale { NumberAnimation { duration: 800; easing.type: Easing.OutExpo } }
                                     width: Kirigami.Units.iconSizes.smallMedium
                                     height: width
                                     source: "arrow-right-symbolic"
@@ -894,200 +984,31 @@ id: fullPopup
                         }
                     }
                     PlasmaComponents.Label {
-                        text: quickControls.wifimorestate && quickControls.wifimorestate.connection ? quickControls.wifimorestate.connection : i18n("Disconnected")
+                        text: Funcs.getNetworkConnectionName(network, isAirplane)
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
-                    }
-                }
-            }
 
-            ColumnLayout {
-                id: wifipage
-                property bool userPasstyping: false
-                visible: opacity > 0
-                opacity: mainLayout.quickpage === "wifi" ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutQuad; onRunningChanged: if (!running && quickControls.opacity === 0 && mainLayout.bufferpage !== "") { mainLayout.quickpage = mainLayout.bufferpage; mainLayout.bufferpage = "" } } }
-                x: mainLayout.quickpage === "wifi" ? 0 : fullPopup.width
-                Behavior on x {
-                    NumberAnimation {
-                        duration: mainLayout.quickpage === "wifi" ? 150 : 0
-                        easing.type: Easing.InQuad
-                    }
-                }
-                height: parent.height
-                width: parent.width
+                        property alias network: network
 
-                //headers
-                RowLayout {
-                    id: wifiheaders
-                    Layout.alignment: Qt.AlignTop
-                    PlasmaComponents.ToolButton {
-                        icon.name: "arrow-left-symbolic"
-                        onClicked: quickpages.switchPageto("main")
-                    }
-                    PlasmaComponents.Label {
-                        text: i18n("Networks")
-                        font.bold: true
-                    }
-                    Item { Layout.fillWidth: true }
-                    PlasmaComponents.ToolButton {
-                        visible: opacity > 0
-                        opacity: quickControls.wifi ? 1 : 0
-                        PlasmaComponents.ToolTip {
-                            text: i18n("Refresh networks")
-                        }
-                        icon.name: "view-refresh-symbolic"
-                        onClicked: if (quickControls.wifi) controller.refreshwifi()
-                    }
-                    PlasmaComponents.Switch {
-                        checked: quickControls.wifi
-                        onToggled: {
-                            controller.setwifionoff(checked)
-                        }
-                    }
-                }
+                        readonly property bool administrativelyEnabled: !PlasmaNM.Configuration.airplaneModeEnabled && network.availableDevices.wirelessDeviceAvailable && network.enabledConnections.wirelessHwEnabled
 
-                //weefee around you
-                Item {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
+                        readonly property bool administrativelyWiredEnabled:
+                                    !PlasmaNM.Configuration.airplaneModeEnabled
+                                    && network.availableDevices.modemDeviceAvailable
+                                    && network.enabledConnections.wwanHwEnabled
 
-                    PlasmaComponents.ScrollView {
-                        anchors.fill: parent
-                        clip: true
-                        contentWidth: availableWidth
-                        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
-                        ScrollBar.vertical.policy: ScrollBar.AsNeeded
+                        readonly property bool wifiCheckChecked: administrativelyEnabled && network.enabledConnections.wirelessEnabled
+                        readonly property bool wifiCheckVisible: network.availableDevices.wirelessDeviceAvailable
 
-                        ListView {
-                            id: wifilister
-                            clip: true
-                            model: wifiListModel
-                            spacing: Kirigami.Units.smallSpacing
+                        readonly property bool airplaneCheckchecked: PlasmaNM.Configuration.airplaneModeEnabled
+                        readonly property bool airplaneCheckVisible: network.availableDevices.modemDeviceAvailable || network.availableDevices.wirelessDeviceAvailable
 
-                            displaced: Transition {
-                                NumberAnimation { properties: "y"; duration: 250; easing.type: Easing.OutCubic }
-                            }
+                        readonly property bool wiredCheckchecked: administrativelyWiredEnabled && network.enabledConnections.wwanEnabled
+                        readonly property bool wiredCheckVisible: network.availableDevices.modemDeviceAvailable
 
-                            add: Transition {
-                                NumberAnimation { properties: "height"; duration: 200; from: 0; easing.type: Easing.OutQuad }
-                                NumberAnimation { properties: "opacity"; duration: 200; from: 0; easing.type: Easing.OutQuad }
-                            }
-
-                            remove: Transition {
-                                NumberAnimation { properties: "height"; duration: 200; to: 0; easing.type: Easing.OutQuad }
-                                NumberAnimation { properties: "opacity"; duration: 200; to: 0; easing.type: Easing.OutQuad }
-                            }
-
-                            delegate: PlasmaComponents.ItemDelegate {
-                                id: wifientry // tryna cook with names
-
-                                property bool secure: (model.security && model.security !== "" && !model.security.includes("--") && !model.security.includes("[]"))
-                                property string strength: {
-                                    return "network-wireless-" + Math.max(Math.ceil(model.signal / 20), 1) * 20
-                                }
-                                property bool passwording: false
-                                readonly property bool bye: model.removing === true
-
-                                height: 0
-                                opacity: 0
-                                Component.onCompleted: {
-                                    opacity = Qt.binding(() => bye ? 0 : 1)
-                                    height = Qt.binding(() => bye ? 0 : passwording ? 84 : 56)
-                                }
-                                Behavior on height {
-                                    NumberAnimation {
-                                        duration: 250
-                                        easing.type: bye ? Easing.InQuad : Easing.OutQuad
-                                        onRunningChanged: {
-                                            if (!running && wifientry.bye) {
-                                                fullPopup.removewifi(model.bssid);
-                                            }
-                                        }
-                                    }
-                                }
-                                width: wifilister.width
-                                clip: true
-
-                                contentItem: ColumnLayout {
-                                    RowLayout {
-                                        Kirigami.Icon {
-                                            source: {
-                                                return wifientry.secure ? wifientry.strength + "-locked" : wifientry.strength
-                                            }
-                                            width: Kirigami.Units.iconSizes.small
-                                            height: width
-                                        }
-                                        PlasmaComponents.Label {
-                                            id: ssidLabel
-                                            text: model.ssid ? model.ssid : i18n("Hidden network") + "(" + model.bssid + ")"
-                                            elide: Text.ElideRight
-                                            Layout.fillWidth: true
-
-                                            PlasmaComponents.ToolTip {
-                                                text: ssidLabel.text
-                                                visible: ssidArea.containsMouse
-                                            }
-
-                                            MouseArea {
-                                                id: ssidArea
-                                                anchors.fill: parent
-                                                hoverEnabled: true
-                                            }
-                                        }
-                                        PlasmaComponents.ToolButton {
-                                            text: wifientry.passwording ? i18n("Cancel") : model.connected ? i18n("Disconnect") : i18n("Connect")
-                                            icon.name: model.connected  ? "network-disconnect-symbolic" : "network-connect-symbolic"
-                                            onClicked: {
-                                                if (model.connected) controller.disconnectwifi(model.ssid)
-                                                else if (secure) wifientry.passwording = !wifientry.passwording
-                                                else controller.connectwifi(model.bssid, "freeee", wifientry.secure)
-                                            }
-                                        }
-                                    }
-
-                                    // literally handcoded this section
-                                    RowLayout {
-                                        id: passwordinput
-                                        visible: opacity > 0
-                                        opacity: wifientry.passwording ? 1 : 0
-                                        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutQuad } }
-                                        property bool hidethepass: true
-
-                                        PlasmaComponents.TextField {
-                                            id: passworder
-                                            Layout.fillWidth: true
-                                            placeholderText: i18n("Password?")
-                                            echoMode: passwordinput.hidethepass ? TextInput.Password : TextInput.Normal
-                                            onActiveFocusChanged: wifipage.userPasstyping = activeFocus
-                                            onAccepted: {
-                                                controller.connectwifi(model.bssid, passworder.text, wifientry.secure)
-                                                wifientry.passwording = !wifientry.passwording
-                                            }
-                                        }
-                                        PlasmaComponents.ToolButton {
-                                            checkable: true
-                                            checked: !passwordinput.hidethepass
-                                            icon.name: passwordinput.hidethepass ? "gnumeric-row-unhide-symbolic" : "gnumeric-row-hide-symbolic" // if this don't look right to you then change it!
-                                            onToggled: passwordinput.hidethepass = !passwordinput.hidethepass
-                                            PlasmaComponents.ToolTip {
-                                                text: passwordinput.hidethepass ? i18n("Unide password") : i18n("Hide password")
-                                            }
-                                        }
-                                        PlasmaComponents.ToolButton {
-                                            icon.name: "network-connect"
-                                            onClicked: {
-                                                controller.connectwifi(model.bssid, passworder.text, wifientry.secure)
-                                                wifientry.passwording = !wifientry.passwording
-                                            }
-                                            PlasmaComponents.ToolTip {
-                                                text: i18n("Connect!")
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        readonly property var isWifi: wifiCheckChecked && wifiCheckVisible
+                        readonly property var isAirplane: airplaneCheckchecked && airplaneCheckVisible
+                        readonly property var isWired: wiredCheckchecked && wiredCheckVisible
                     }
                 }
             }
