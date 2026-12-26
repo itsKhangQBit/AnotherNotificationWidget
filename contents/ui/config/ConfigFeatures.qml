@@ -51,6 +51,7 @@ ScrollView {
     property bool cfg_pinned
     property alias cfg_twelveHr: twelveHr.checked
     property alias cfg_dateFormat: dateFormat.text
+    property alias cfg_toastdirection: position.currentIndex
 
     // YOU SHADAP! - Bung Mokhtar at Malaysia Parliament
     property bool cfg_padMinDefault
@@ -123,6 +124,7 @@ ScrollView {
             id: healthLeft
             Kirigami.FormData.label: i18n("Enable battery health")
         }
+
         CheckBox {
             id: twelveHr
             Kirigami.FormData.label: i18n("Use 12-hour format")
@@ -135,6 +137,17 @@ ScrollView {
 
             //label
             Kirigami.FormData.label: "Date format:"
+        }
+
+        ComboBox {
+            id: position
+            Kirigami.FormData.label: "Toast (Notification popup) Position:"
+            model: ["Top", "Bottom", "Left", "Right"]
+            currentIndex: 0
+
+            onActivated: (index) => {
+                cfg_toastdirection = index;
+            }
         }
     }
 }

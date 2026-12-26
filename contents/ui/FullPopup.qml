@@ -10,10 +10,13 @@ import Qt5Compat.GraphicalEffects 1.15
 import org.kde.notificationmanager as NotificationManager
 import org.kde.plasma.plasma5support as Plasma5Support
 import "funcs.js" as Funcs
+import "colorType.js" as ColorType
 import "qmlcomponents" as Components
 import org.kde.plasma.networkmanagement as PlasmaNM
 import org.kde.networkmanager as NMQt
 import org.kde.kcmutils as KCMUtils
+import org.kde.bluezqt as BluezQt
+import org.kde.ksvg as KSvg
 
 // This source code was made with Rubber Duck Debugging™ (joke, the Duck is an AI and I roasted the duck for dinner..!?)
 
@@ -28,10 +31,40 @@ id: fullPopup
     Layout.minimumHeight: fullPopup.implicitHeight + Kirigami.Units.smallSpacing
     property var appletroot: "root"
 
+    property string networkName: Funcs.getNetworkConnectionName(network, isAirplane)
+
+    property alias network: network
+
+    readonly property bool administrativelyEnabled: !PlasmaNM.Configuration.airplaneModeEnabled && network.availableDevices.wirelessDeviceAvailable && network.enabledConnections.wirelessHwEnabled
+
+    readonly property bool administrativelyWiredEnabled:
+                !PlasmaNM.Configuration.airplaneModeEnabled
+                && network.availableDevices.modemDeviceAvailable
+                && network.enabledConnections.wwanHwEnabled
+
+    readonly property bool wifiCheckChecked: administrativelyEnabled && network.enabledConnections.wirelessEnabled
+    readonly property bool wifiCheckVisible: network.availableDevices.wirelessDeviceAvailable
+
+    readonly property bool airplaneCheckchecked: PlasmaNM.Configuration.airplaneModeEnabled
+    readonly property bool airplaneCheckVisible: network.availableDevices.modemDeviceAvailable || network.availableDevices.wirelessDeviceAvailable
+
+    readonly property bool wiredCheckchecked: administrativelyWiredEnabled && network.enabledConnections.wwanEnabled
+    readonly property bool wiredCheckVisible: network.availableDevices.modemDeviceAvailable
+
+    readonly property var isWifi: wifiCheckChecked && wifiCheckVisible
+    readonly property var isAirplane: airplaneCheckchecked && airplaneCheckVisible
+    readonly property var isWired: wiredCheckchecked && wiredCheckVisible
+
     Binding {
         target: fullPopup.appletroot
         property: "networkicon"
         value: network.activeConnectionIcon
+    }
+
+    Binding {
+        target: fullPopup.appletroot
+        property: "networkName"
+        value: networkName
     }
 
     Binding {
@@ -289,9 +322,10 @@ id: fullPopup
                         }
                     }
 
-                    delegate: Rectangle {
+                    delegate: KSvg.FrameSvgItem {
                         id: delegateRoot
                         width: ListView.view.width
+                        imagePath: "dialogs/background" 
                         opacity: 0
                         scale: 1
 
@@ -303,10 +337,6 @@ id: fullPopup
                             var noExpandHeight =  (imgURL !== "" && imgURL !== undefined) ? thumbHeight : shortHeight
                             return Math.max(contents.implicitHeight + Kirigami.Units.largeSpacing * 2, noExpandHeight)
                         }
-
-                        color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.3)
-                        radius: 4
-                        border.color: Qt.alpha(Kirigami.Theme.alternateBackgroundColor, 0.5)
 
                         Component.onCompleted: {
                             opacity = Qt.binding(() => 1)
@@ -433,6 +463,7 @@ id: fullPopup
                                         property bool expandDelegate: false
                                         PlasmaComponents.ToolButton {
                                             icon.name: "window-close"
+                                            visible: model.closable
                                             Layout.alignment: Qt.AlignTop
                                             onClicked: {
                                                 if (typeof win11Notif !== "undefined") { // no nullify
@@ -442,6 +473,7 @@ id: fullPopup
                                                 }
                                             }
                                         }
+                                        Item { Layout.fillHeight: true }
                                         PlasmaComponents.ToolButton {
                                             Layout.alignment: Qt.AlignBottom
                                             icon.name: toolButtons.expandDelegate ? "arrow-up-symbolic" : "arrow-down-symbolic"
@@ -520,7 +552,7 @@ id: fullPopup
         Item { // gotta do item for overlaying menus...
             id: quickpages
             Layout.fillWidth: true
-            implicitHeight: Math.max(quickControls.implicitHeight * 1.5, 240)
+            implicitHeight: mainLayout.height * 4 / 9
 
             // this shi too complex, i am adding bluetooth page in the future so need a function to switch page
             function switchPageto(page) {
@@ -550,8 +582,6 @@ id: fullPopup
 
             VolumePage {
                 id: volumePage
-                mainLayout: mainLayout
-                network: network
                 quickpages: quickpages
                 visible: opacity > 0
                 opacity: mainLayout.quickpage === "sound" ? 1 : 0
@@ -562,6 +592,23 @@ id: fullPopup
                 Behavior on x {
                     NumberAnimation {
                         duration: mainLayout.quickpage === "sound" ? 150 : 0
+                        easing.type: Easing.InExpo
+                    }
+                }
+            }
+
+            BluetoothPage {
+                id: btPage
+                quickpages: quickpages
+                visible: opacity > 0
+                opacity: mainLayout.quickpage === "bluetooth" ? 1 : 0
+                height: parent.height
+                width: parent.width
+                Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.Linear; onRunningChanged: if (!running && quickControls.opacity === 0 && mainLayout.bufferpage !== "") { mainLayout.quickpage = mainLayout.bufferpage; mainLayout.bufferpage = "" } } }
+                x: mainLayout.quickpage === "bluetooth" ? 0 : fullPopup.width
+                Behavior on x {
+                    NumberAnimation {
+                        duration: mainLayout.quickpage === "bluetooth" ? 150 : 0
                         easing.type: Easing.InExpo
                     }
                 }
@@ -886,129 +933,87 @@ id: fullPopup
                         return "network-offline";
                     }
 
-                    Rectangle {
-                        radius: 4
-                        width: 80
-                        height: 40
-                        Layout.alignment: Qt.AlignHCenter
-                        color: quickControls.wifi ? Kirigami.Theme.hoverColor : Kirigami.Theme.alternateBackgroundColor
+                    GridLayout {
+                        columns: 5
+                        rowSpacing: Kirigami.Units.gridUnit
+                        columnSpacing: Kirigami.Units.gridUnit
+                        Layout.fillWidth: true
 
-                        RowLayout {
-                            spacing: 0
-                            anchors.fill: parent
-                            MouseArea {
-                                id: wifiswitch
-                                Layout.fillWidth: true
-                                Layout.fillHeight: true
-                                hoverEnabled: true
-                                onClicked: controller.setwifionoff(!quickControls.wifi)
-                                onPressed: {
-                                    wifiswitchOpacitychanger.opacity = 0.2
-                                    wifiswitchicon.scale = 0.9
-                                }
-                                onReleased: {
-                                    wifiswitchOpacitychanger.opacity = containsMouse ? 0.1 : 0
-                                    wifiswitchicon.scale = 1
-                                }
-                                onCanceled: {
-                                    wifiswitchOpacitychanger.opacity = 0
-                                    wifiswitchicon.scale = 1
-                                }
-                                onEntered: wifiswitchOpacitychanger.opacity = 0.1
-                                onExited: wifiswitchOpacitychanger.opacity = 0
-                                Rectangle {
-                                    id: wifiswitchOpacitychanger
-                                    opacity: 0
-                                    topLeftRadius: 4
-                                    topRightRadius: 0
-                                    bottomLeftRadius: 4
-                                    bottomRightRadius: 0
-                                    anchors.fill: parent
-                                    color: Kirigami.Theme.highlightedTextColor
-                                    Behavior on opacity { NumberAnimation { duration: 150 } }
-                                }
-                                Kirigami.Icon {
-                                    id: wifiswitchicon
-                                    Behavior on scale { NumberAnimation { duration: 100; easing.type: Easing.OutExpo } }
-                                    anchors.centerIn: parent
-                                    width: Kirigami.Units.iconSizes.smallMedium
-                                    height: width
-                                    source: network.activeConnectionIcon
-                                }
-                            }
-                            Rectangle {
-                                width: 1
-                                Layout.fillHeight: true
-                                color: Qt.rgba(255,255,255,0.2)
-                            }
-                            MouseArea {
-                                id: wifilistbutton
-                                Layout.fillWidth: true
-                                Layout.fillHeight: true
-                                hoverEnabled: true
-                                onClicked: quickpages.switchPageto("wifi")
-                                onPressed: {
-                                    wifilistbuttonOpacity.opacity = 0.2
-                                    wifilisticon.scale = 0.9
-                                }
-                                onReleased: {
-                                    wifilistbuttonOpacity.opacity = containsMouse ? 0.1 : 0
-                                    wifilisticon.scale = 1
-                                }
-                                onCanceled: {
-                                    wifilistbuttonOpacity.opacity = 0
-                                    wifilisticon.scale = 1
-                                }
-                                onEntered: wifilistbuttonOpacity.opacity = 0.1
-                                onExited: wifilistbuttonOpacity.opacity = 0
-                                Rectangle {
-                                    id: wifilistbuttonOpacity
-                                    opacity: 0
-                                    topLeftRadius: 0
-                                    topRightRadius: 4
-                                    bottomLeftRadius: 0
-                                    bottomRightRadius: 4
-                                    anchors.fill: parent
-                                    color: Kirigami.Theme.highlightedTextColor
-                                    Behavior on opacity { NumberAnimation { duration: 150 } }
-                                }
-                                Kirigami.Icon {
-                                    id: wifilisticon
-                                    anchors.centerIn: parent
-                                    Behavior on scale { NumberAnimation { duration: 800; easing.type: Easing.OutExpo } }
-                                    width: Kirigami.Units.iconSizes.smallMedium
-                                    height: width
-                                    source: "arrow-right-symbolic"
+                        MenuButton {
+                            quickpages: quickpages
+                            name: networkName
+                            icon: network.activeConnectionIcon
+                            page: "wifi"
+                            activation: wifiCheckChecked
+                            quickfunc: () => {
+                                if(!wifiCheckVisible) { return; }
+                                if(!isAirplane) {
+                                    network.handler.enableWireless(!wifiCheckChecked); 
+                                } else {
+                                    network.handler.enableAirplaneMode(false);
+                                    PlasmaNM.Configuration.airplaneModeEnabled = false;
                                 }
                             }
                         }
-                    }
-                    PlasmaComponents.Label {
-                        text: Funcs.getNetworkConnectionName(network, isAirplane)
-                        horizontalAlignment: Text.AlignHCenter
-                        elide: Text.ElideRight
 
-                        property alias network: network
+                        MenuButton {
+                            quickpages: quickpages
+                            name: Funcs.getBtDevice(btManager).message
+                            icon: {
+                                if (BluezQt.Manager.connectedDevices.length > 0) {
+                                    return "network-bluetooth-activated-symbolic";
+                                }
+                                if (!BluezQt.Manager.bluetoothOperational) {
+                                    return "network-bluetooth-inactive-symbolic";
+                                }
+                                return "network-bluetooth-symbolic";
+                            }
+                            page: "bluetooth"
+                            activation: Funcs.getBtDevice(btManager).active
+                            quickfunc: () => Funcs.toggleBluetooth(btManager)
 
-                        readonly property bool administrativelyEnabled: !PlasmaNM.Configuration.airplaneModeEnabled && network.availableDevices.wirelessDeviceAvailable && network.enabledConnections.wirelessHwEnabled
+                            property QtObject btManager : BluezQt.Manager
+                        }
 
-                        readonly property bool administrativelyWiredEnabled:
-                                    !PlasmaNM.Configuration.airplaneModeEnabled
-                                    && network.availableDevices.modemDeviceAvailable
-                                    && network.enabledConnections.wwanHwEnabled
+                        MenuButton {
+                            quickpages: quickpages
+                            name: i18n("Dark mode")
+                            icon: "weather-clear-night-symbolic"
+                            page: "bluetooth"
+                            activation: isDarkTheme
+                            moreActions: false
+                            quickfunc: () => {
+                                var colorSchemeName = isDarkTheme ? generalLightTheme : generalDarkTheme
+                                executable.swapColorScheme(`${command}"${colorSchemeName}"`);
+                                isDarkTheme = !isDarkTheme
+                            }
 
-                        readonly property bool wifiCheckChecked: administrativelyEnabled && network.enabledConnections.wirelessEnabled
-                        readonly property bool wifiCheckVisible: network.availableDevices.wirelessDeviceAvailable
+                            property bool preferChangeGlobalTheme: false
+                            property string generalLightTheme: "BreezeLight"
+                            property string generalDarkTheme: "BreezeDark"
 
-                        readonly property bool airplaneCheckchecked: PlasmaNM.Configuration.airplaneModeEnabled
-                        readonly property bool airplaneCheckVisible: network.availableDevices.modemDeviceAvailable || network.availableDevices.wirelessDeviceAvailable
+                            property bool isDarkTheme: ColorType.isDark(Kirigami.Theme.backgroundColor)
+                            property string command: root.preferChangeGlobalTheme ? 
+                            "plasma-apply-lookandfeel -a " : 
+                            "plasma-apply-colorscheme "
 
-                        readonly property bool wiredCheckchecked: administrativelyWiredEnabled && network.enabledConnections.wwanEnabled
-                        readonly property bool wiredCheckVisible: network.availableDevices.modemDeviceAvailable
+                            Plasma5Support.DataSource {
+                                id: executable
+                                engine: "executable"
+                                connectedSources: []
+                                onNewData: { 
+                                    disconnectSource(sourceName)
+                                }
+                                
+                                function exec(cmd) {
+                                    connectSource(cmd)
+                                }
 
-                        readonly property var isWifi: wifiCheckChecked && wifiCheckVisible
-                        readonly property var isAirplane: airplaneCheckchecked && airplaneCheckVisible
-                        readonly property var isWired: wiredCheckchecked && wiredCheckVisible
+                                function swapColorScheme(what) {
+                                    exec(what)
+                                }
+                            }
+                        }
                     }
                 }
             }

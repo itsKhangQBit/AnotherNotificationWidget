@@ -5,6 +5,7 @@ import org.kde.plasma.components as PlasmaComponents
 import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
 import org.kde.notificationmanager as NotificationManager
+import org.kde.plasma.private.volume as Volume
 import org.kde.ksvg as KSvg
 
 PlasmoidItem {
@@ -22,11 +23,36 @@ PlasmoidItem {
         imagePath: "widgets/panel-background"
     }
 
+    property var activeIds: []
+
     NotificationManager.Notifications {
         id: win11Notifications
         showExpired: true
         showDismissed: true
         showJobs: true
+        onRowsInserted: (parent, first, last) => {
+            let updated = [...root.activeIds]
+            for (let i = first; i <= last; ++i) {
+                const idx = notifModel.index(i, 0, parent)
+                const id = notifModel.data(idx, NotificationManager.Notifications.NotificationIdRole)
+                if (id !== undefined && !updated.includes(id)) {
+                    updated.push(id)
+                }
+            }
+            root.activeIds = updated // Reassign to trigger bindings!
+        }
+
+        // 3. Remove cleared IDs right before the rows vanish from the model
+        onRowsAboutToBeRemoved: (parent, first, last) => {
+            const removed = new Set()
+            for (let i = first; i <= last; ++i) {
+                const idx = notifModel.index(i, 0, parent)
+                removed.add(notifModel.data(idx, NotificationManager.Notifications.NotificationIdRole))
+            }
+            root.activeIds = root.activeIds.filter(id => !removed.has(id))
+        }
+
+        onModelReset: root.activeIds = []
     }
 
     NotifManager {
@@ -39,8 +65,8 @@ PlasmoidItem {
         delegate: Item {
             Component.onCompleted: {
                 if (onTaskbar && !root.expanded) createToast(model);
-
                 
+                /*
                 console.log("--- Obj property ---");
                 for (var prop in model) {
                     try {
@@ -125,16 +151,29 @@ PlasmoidItem {
                 } else {
                     console.log("Hints might be undefined");
                 }
+                */
             }
         }
     }
+
+    toolTipMainText: ""
+    toolTipSubText: ""
 
     fullRepresentation: FullPopup {
         id: fullPopup
         appletroot: root
     }
 
+    function volumePercent() {
+        return i18n("Volume: ") + Math.round(Volume.PreferredDevice.sink.volume / Volume.PulseAudio.NormalVolume * 100.0) + "%";
+    }
+
+    function networkNameDisplay() {
+        return i18n("Connected to ") + networkName;
+    }
+
     property var networkicon: ""
+    property var networkName: ""
     property var volumeicon: ""
 
     compactRepresentation: MouseArea {
@@ -156,18 +195,30 @@ PlasmoidItem {
             anchors.centerIn: parent
             spacing: 4
             
-            Kirigami.Icon {
-                id: wifiicon
+            MouseArea {
+                hoverEnabled: true
+                PlasmaComponents.ToolTip.visible: containsMouse
+                PlasmaComponents.ToolTip.text: networkNameDisplay()
                 Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
                 Layout.preferredHeight: Layout.preferredWidth
-                source: networkicon
+                Kirigami.Icon {
+                    id: wifiicon
+                    anchors.fill: parent
+                    source: networkicon
+                }
             }
 
-            Kirigami.Icon {
-                id: sound
+            MouseArea {
+                hoverEnabled: true
+                PlasmaComponents.ToolTip.visible: containsMouse
+                PlasmaComponents.ToolTip.text: volumePercent()
                 Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
                 Layout.preferredHeight: Layout.preferredWidth
-                source: volumeicon
+                Kirigami.Icon {
+                    id: sound
+                    anchors.fill: parent
+                    source: volumeicon
+                }
             }
 
             PlasmaComponents.Label {
@@ -202,7 +253,7 @@ PlasmoidItem {
         Qt.callLater(function() {
             if (component.status === Component.Ready) {
                 // take all shit in
-                var toast = component.createObject(null, { "model": model });
+                var toast = component.createObject(null, { "model": model, "popdirection": Plasmoid.configuration.toastdirection, "activeIds": Qt.binding(() => { return root.activeIds }) });
 
                 if (toast !== null) {
                     notifManager.regToast(toast); //register so we can calculate y

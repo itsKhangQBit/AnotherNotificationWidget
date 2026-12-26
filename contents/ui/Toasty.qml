@@ -13,6 +13,12 @@ PlasmaCore.Dialog {
     id: root
 
     property var notifIndex: 0
+    property var activeIds: []
+    property var popdirection: 0
+    readonly property bool exists: activeIds.includes(notifIndex)
+    onExistsChanged: {
+        if (!exists) destroyme()
+    }
     property bool closing: false
     property int timeoutinterval: 3000
     property int targetY: 60
@@ -33,7 +39,8 @@ PlasmaCore.Dialog {
         // is itemIndex a real item?
         if (!itemIndex.valid) {
             console.log("Oh shoot, notification is deleted");
-            return;
+            // we want to close the notifications right away, it's deleted!! return;
+            destroyme()
         }
         if (urls && urls.length > 0) {
             Qt.openUrlExternally(urls[0]);
@@ -50,7 +57,13 @@ PlasmaCore.Dialog {
     }
 
     flags: Qt.WindowStaysOnTopHint | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus // no focus no steal Dream Isla- keyboard*
-    location: PlasmaCore.Types.RightEdge // fixed for now
+    location: switch(popdirection) {
+        case 0: return PlasmaCore.Types.TopEdge
+        case 1: return PlasmaCore.Types.BottomEdge
+        case 2: return PlasmaCore.Types.LeftEdge
+        case 3: return PlasmaCore.Types.RightEdge
+        default: return PlasmaCore.Types.TopEdge
+    }
     backgroundHints: PlasmaCore.Dialog.NoBackground
 
     width: root.notifWidth
@@ -317,8 +330,8 @@ PlasmaCore.Dialog {
                             property bool expandDelegate: false
                             PlasmaComponents.ToolButton {
                                 icon.name: "window-close"
-                                Layout.fillHeight: true
                                 visible: model.closable
+                                Layout.alignment: Qt.AlignTop
                                 onClicked: {
                                     if (typeof win11Notif !== "undefined") { // no nonexisty- sorry, technical term: nullify
                                         notifRoot.opacity = 0
@@ -326,6 +339,7 @@ PlasmaCore.Dialog {
                                     }
                                 }
                             }
+                            Item { Layout.fillHeight: true }
                             PlasmaComponents.ToolButton {
                                 icon.name: toolButtons.expandDelegate ? "arrow-up-symbolic" : "arrow-down-symbolic"
                                 visible: notifContents.truncated ? true : toolButtons.expandDelegate // this is more readable
