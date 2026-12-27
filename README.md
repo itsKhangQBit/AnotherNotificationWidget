@@ -17,7 +17,7 @@ A (worse features better UI) notifications applet for Plasma (6). Made this out 
 - Close / clear notifications
 - Customizations (Not yet)
 
-**Credits:** (No one? just me, myself and an AI assistant (only assist, logics and ideas are all mine))
+**Credits:** KDEControlStation - quick settings pages
 
 **Changelogs:**
 - 1.0a: initial, alpha as fudge
@@ -26,5 +26,12 @@ A (worse features better UI) notifications applet for Plasma (6). Made this out 
 - 3.5b: added progress bars, expand/collapse, fixed stacking notifications for feature expand/collapse notifications
 - 4.0b: improved animations and click toast to open
 - 4.5b: improved expand button and now introducing action buttons!
+- 5.0b: a lot of things happened:
+  + Quick pages are now improved!
+  + You can now change the toast notification popup directions! Go to Features > Toast direction
+  + The toasts now has better behavior
+  + Smooother and more responsive
+
+I seriously need to think about why my FullPopup.qml is so so long...
 
 (sorry if my English is unreadable, I'm still trying my best) **🇻🇳 FROM VIỆT NAM WITH LOVE!!! 🪷**
