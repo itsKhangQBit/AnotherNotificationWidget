@@ -181,7 +181,7 @@ PlasmaCore.Dialog {
 
             Timer {
                 id: exiter
-                interval: 250
+                interval: 0
                 running: false
                 repeat: false
                 onTriggered: {
@@ -195,12 +195,16 @@ PlasmaCore.Dialog {
                 id: contents
                 anchors.fill: parent
 
+                Component.onCompleted: {
+                    timeoutDisplay.value = 3000
+                }
+
                 Rectangle {
                     id: timeoutDisplay
                     Layout.preferredHeight: 2
                     Layout.alignment: Qt.AlignRight | Qt.AlignTop
                     color: Kirigami.Theme.focusColor
-                    property int value: 3000
+                    property int value: 0
                     width: value / timeoutinterval * contents.width
                     height: 1
 

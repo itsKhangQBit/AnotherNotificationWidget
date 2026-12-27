@@ -5,7 +5,6 @@ import org.kde.plasma.components as PlasmaComponents
 import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
 import org.kde.notificationmanager as NotificationManager
-import org.kde.plasma.private.volume as Volume
 import org.kde.ksvg as KSvg
 
 PlasmoidItem {
@@ -13,7 +12,7 @@ PlasmoidItem {
 
     // do we really have to have a different name?
     property alias win11Notif: win11Notifications
-    readonly property bool onTaskbar: Plasmoid.location === PlasmaCore.Types.TopEdge || Plasmoid.location === PlasmaCore.Types.BotômEdge || Plasmoid.location === PlasmaCore.Types.LeftEdge || Plasmoid.location === PlasmaCore.Types.RightEdge
+    readonly property bool onTaskbar: Plasmoid.location === PlasmaCore.Types.TopEdge || Plasmoid.location === PlasmaCore.Types.BottomEdge || Plasmoid.location === PlasmaCore.Types.LeftEdge || Plasmoid.location === PlasmaCore.Types.RightEdge
 
     KSvg.FrameSvgItem {
         id : panelSvg
@@ -33,8 +32,8 @@ PlasmoidItem {
         onRowsInserted: (parent, first, last) => {
             let updated = [...root.activeIds]
             for (let i = first; i <= last; ++i) {
-                const idx = notifModel.index(i, 0, parent)
-                const id = notifModel.data(idx, NotificationManager.Notifications.NotificationIdRole)
+                const idx = win11Notifications.index(i, 0, parent)
+                const id = win11Notifications.data(idx, NotificationManager.Notifications.NotificationIdRole)
                 if (id !== undefined && !updated.includes(id)) {
                     updated.push(id)
                 }
@@ -46,8 +45,8 @@ PlasmoidItem {
         onRowsAboutToBeRemoved: (parent, first, last) => {
             const removed = new Set()
             for (let i = first; i <= last; ++i) {
-                const idx = notifModel.index(i, 0, parent)
-                removed.add(notifModel.data(idx, NotificationManager.Notifications.NotificationIdRole))
+                const idx = win11Notifications.index(i, 0, parent)
+                removed.add(win11Notifications.data(idx, NotificationManager.Notifications.NotificationIdRole))
             }
             root.activeIds = root.activeIds.filter(id => !removed.has(id))
         }
@@ -58,6 +57,7 @@ PlasmoidItem {
     NotifManager {
         id: notifManager
         panelHeight: panelSvg.margins.bottom
+        bottomPanel: Plasmoid.location === PlasmaCore.Types.BottomEdge;
     }
 
     Repeater {
@@ -164,17 +164,18 @@ PlasmoidItem {
         appletroot: root
     }
 
-    function volumePercent() {
-        return i18n("Volume: ") + Math.round(Volume.PreferredDevice.sink.volume / Volume.PulseAudio.NormalVolume * 100.0) + "%";
+    function volumeText() {
+        return i18n("Volume: ") + volumePercent
     }
 
     function networkNameDisplay() {
         return i18n("Connected to ") + networkName;
     }
 
-    property var networkicon: ""
-    property var networkName: ""
-    property var volumeicon: ""
+    property string networkicon: ""
+    property string networkName: ""
+    property string volumeicon: ""
+    property string volumePercent: ""
 
     compactRepresentation: MouseArea {
         // filling the ideas here, AI is allowed
@@ -211,7 +212,7 @@ PlasmoidItem {
             MouseArea {
                 hoverEnabled: true
                 PlasmaComponents.ToolTip.visible: containsMouse
-                PlasmaComponents.ToolTip.text: volumePercent()
+                PlasmaComponents.ToolTip.text: volumeText()
                 Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
                 Layout.preferredHeight: Layout.preferredWidth
                 Kirigami.Icon {

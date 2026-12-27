@@ -17,6 +17,7 @@ import org.kde.networkmanager as NMQt
 import org.kde.kcmutils as KCMUtils
 import org.kde.bluezqt as BluezQt
 import org.kde.ksvg as KSvg
+import org.kde.plasma.private.volume as Volume
 
 // This source code was made with Rubber Duck Debugging™ (joke, the Duck is an AI and I roasted the duck for dinner..!?)
 
@@ -32,6 +33,13 @@ id: fullPopup
     property var appletroot: "root"
 
     property string networkName: Funcs.getNetworkConnectionName(network, isAirplane)
+
+    property var sink: Volume.PreferredDevice.sink
+
+    property string volumeIcon: Funcs.volIconName(sink.volume, sink.muted)
+    property string volumePercent: {
+        return Math.round(Volume.PreferredDevice.sink.volume / Volume.PulseAudio.NormalVolume * 100.0) + "%";
+    }
 
     property alias network: network
 
@@ -70,7 +78,13 @@ id: fullPopup
     Binding {
         target: fullPopup.appletroot
         property: "volumeicon"
-        value: volumeControl.getVolumeIcon()
+        value: volumeIcon
+    }
+
+    Binding {
+        target: fullPopup.appletroot
+        property: "volumePercent"
+        value: volumePercent
     }
 
     Components.Network {
@@ -852,13 +866,6 @@ id: fullPopup
                 
                 RowLayout {
                     id: volumeControl
-                    function getVolumeIcon() { // feeling camelCase
-                        if (quickControls.mute) return "audio-volume-muted-symbolic"
-                            if (volSlider.value >= 66) return "audio-volume-high-symbolic"
-                                if (volSlider.value >= 33) return "audio-volume-medium-symbolic"
-                                    if (volSlider.value >= 0) return "audio-volume-low-symbolic"
-                                        return "audio-volume-muted-symbolic"
-                    }
                     PlasmaComponents.ToolButton {
                         checkable: true
                         checked: quickControls.mute
@@ -869,7 +876,7 @@ id: fullPopup
                         onToggled: controller.setmute(checked)
                     }
                     PlasmaComponents.Label {
-                        text: volSlider.value + "%"
+                        text: volumePercent
                         Layout.preferredWidth: Kirigami.Theme.defaultFont.pointSize * 4
                         font.pixelSize: 14
                     }
