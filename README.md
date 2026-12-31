@@ -31,6 +31,7 @@ A (worse features better UI) notifications applet for Plasma (6). Made this out 
   + You can now change the toast notification popup directions! Go to Features > Toast direction
   + The toasts now has better behavior
   + Smooother and more responsive
+- 5.1b: Fixed the background blur for the notification toast!
 
 I seriously need to think about why my FullPopup.qml is so so long...
 
