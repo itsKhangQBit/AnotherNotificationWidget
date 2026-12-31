@@ -1,0 +1,6 @@
+<RCC>
+  <qresource prefix="/qt/qml/me/itsKhang/notificationsApplet/blurhelper">
+    <file alias="qmldir">/home/itskhangqbit/com.itsKhang.anothernotifwidget/contents/blurplugin/build/qmldir</file>
+  </qresource>
+</RCC>
+
