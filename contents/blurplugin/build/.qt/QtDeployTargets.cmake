@@ -1,5 +1,0 @@
-set(__QT_DEPLOY_TARGETS "blurhelper;blurhelperplugin")
-set(__QT_DEPLOY_TARGET_blurhelper_FILE "/home/itskhangqbit/com.itsKhang.anothernotifwidget/contents/ui/blur/libblurhelper.so")
-set(__QT_DEPLOY_TARGET_blurhelper_TYPE SHARED_LIBRARY)
-set(__QT_DEPLOY_TARGET_blurhelperplugin_FILE "/home/itskhangqbit/com.itsKhang.anothernotifwidget/contents/ui/blur/libblurhelperplugin.so")
-set(__QT_DEPLOY_TARGET_blurhelperplugin_TYPE MODULE_LIBRARY)

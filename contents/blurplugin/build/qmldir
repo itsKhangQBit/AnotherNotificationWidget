@@ -1,8 +1,0 @@
-module me.itsKhang.notificationsApplet.blurhelper
-export 1.0
-linktarget blurhelperplugin
-optional plugin blurhelperplugin
-classname me_itsKhang_notificationsApplet_blurhelperPlugin
-typeinfo blurhelper.qmltypes
-prefer :/qt/qml/me/itsKhang/notificationsApplet/blurhelper/
-
