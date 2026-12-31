@@ -6,7 +6,7 @@ import org.kde.plasma.plasmoid
 QtObject {
     id: manager
     property var toastList: []
-    readonly property int toastHeight: 120
+    property int toastHeight: 120
     readonly property int spacing: Kirigami.Units.smallSpacing
     property var panelHeight: 52
     property real screenGeometry: 1920

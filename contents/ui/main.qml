@@ -11,6 +11,8 @@ PlasmoidItem {
     id: root
 
     // do we really have to have a different name?
+    property int toastheight: 110
+    property int toastwidth: 300
     property alias win11Notif: win11Notifications
     readonly property bool onTaskbar: Plasmoid.location === PlasmaCore.Types.TopEdge || Plasmoid.location === PlasmaCore.Types.BottomEdge || Plasmoid.location === PlasmaCore.Types.LeftEdge || Plasmoid.location === PlasmaCore.Types.RightEdge
 
@@ -58,6 +60,7 @@ PlasmoidItem {
         id: notifManager
         panelHeight: panelSvg.margins.bottom
         bottomPanel: Plasmoid.location === PlasmaCore.Types.BottomEdge;
+        toastHeight: toastheight
     }
 
     Repeater {
@@ -254,7 +257,7 @@ PlasmoidItem {
         Qt.callLater(function() {
             if (component.status === Component.Ready) {
                 // take all shit in
-                var toast = component.createObject(null, { "model": model, "popdirection": Plasmoid.configuration.toastdirection, "activeIds": Qt.binding(() => { return root.activeIds }) });
+                var toast = component.createObject(null, { "model": model, "popdirection": Plasmoid.configuration.toastdirection, "activeIds": Qt.binding(() => { return root.activeIds }), "baseHeight": toastheight, "notifWidth": toastwidth });
 
                 if (toast !== null) {
                     notifManager.regToast(toast); //register so we can calculate y

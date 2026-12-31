@@ -3,11 +3,13 @@ import org.kde.plasma.core as PlasmaCore
 import QtQuick.Layouts
 import QtQuick.Window
 import Qt5Compat.GraphicalEffects 1.15 // dude Qt didn't port it to Qt 6??
+import QtQuick.Effects // oh damn
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 import org.kde.notificationmanager as NotificationManager
 import org.kde.plasma.plasma5support as Plasma5Support
 import org.kde.ksvg as KSvg
+import "blur"
 
 PlasmaCore.Dialog {
     id: root
@@ -22,16 +24,28 @@ PlasmaCore.Dialog {
     property bool closing: false
     property int timeoutinterval: 3000
     property int targetY: 60
+    property int radius: 6
     property int notifWidth: 390
     property var model: win11Notif
     property string imgURL: (model.urls && model.urls.length > 0) ? model.urls[0].toString() : ""
+    property int baseHeight: 145
     property real notifHeight: {
-        var shortHeight = 145
         var thumbHeight = 375
-        var noExpandHeight =  (imgURL !== "" && imgURL !== undefined) ? thumbHeight : shortHeight
+        var noExpandHeight =  (imgURL !== "" && imgURL !== undefined) ? thumbHeight : baseHeight
         return Math.max(contents.implicitHeight + timeoutDisplay.implicitHeight + Kirigami.Units.largeSpacing * 2, noExpandHeight)
     }
     property var actions: []
+
+    function updateBlur() {
+        if (!root.visible) return;
+        var s = toastBackground.scale;
+        var w = notifRoot.width * s;
+        var h = notifRoot.height * s;
+        var x = (root.width - w) / 2;
+        var y = (root.height - h) / 2;
+        BgBlur.setBlur(root, x, y, w, h, root.radius * s);
+    }
+    onWidthChanged: updateBlur()
 
     function qtOpexExternal(id, urls) {
         var itemIndex = win11Notif.index(id, 0);
@@ -53,6 +67,7 @@ PlasmaCore.Dialog {
     onHeightChanged: {
         Qt.callLater(() => {
             reCalculatePos(root)
+            updateBlur()
         })
     }
 
@@ -65,6 +80,7 @@ PlasmaCore.Dialog {
         default: return PlasmaCore.Types.TopEdge
     }
     backgroundHints: PlasmaCore.Dialog.NoBackground
+    type: PlasmaCore.Dialog.Notification
 
     width: root.notifWidth
     height: root.notifHeight
@@ -72,6 +88,7 @@ PlasmaCore.Dialog {
     onVisibleChanged: {
         if (visible) {
             // code taken from menu 11 enhanced
+            updateBlur()
             root.x = Screen.width - root.width - Kirigami.Units.largeSpacing;
             y = targetY
 
@@ -81,6 +98,7 @@ PlasmaCore.Dialog {
 
     onTargetYChanged: {
         y = targetY
+        Qt.callLater(updateBlur)
     }
 
     Behavior on y { id: animY; enabled: false; NumberAnimation { duration: 300; easing.type: Easing.OutQuad } }
@@ -99,6 +117,7 @@ PlasmaCore.Dialog {
         notifRoot.opacity = 0.0;
         Qt.callLater(function() {
             root.visible = true;
+            updateBlur()
         });
     }
 
@@ -116,9 +135,20 @@ PlasmaCore.Dialog {
         imagePath: "dialogs/background"
 
         scale: 1
+        clip: true
+
+        onScaleChanged: root.updateBlur()
 
         Behavior on scale { NumberAnimation { duration: 100; easing.type: Easing.OutQuad } }
-        
+         
+        // don't let the bars poke out
+        Rectangle {
+            id: roundMask
+            anchors.fill: notifRoot
+            radius: root.radius
+            visible: false
+            layer.enabled: true
+        }
         MouseArea {
             clip: true
             id: notifRoot
@@ -129,6 +159,14 @@ PlasmaCore.Dialog {
             hoverEnabled: true
             preventStealing: true
             propagateComposedEvents: true
+
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: roundMask
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1.0
+            }
 
             onPressed: {
                 toastBackground.scale = 0.9
@@ -144,8 +182,11 @@ PlasmaCore.Dialog {
                 }
                 destroyme()
             }
-            onReleased: { toastBackground.scale = 1.0 }
-            onCanceled: { toastBackground.scale = 1.0 }
+            onReleased: { 
+                toastBackground.scale = 1.0
+                if (!root.closing && !notifRoot.containsMouse && model.closable) timeoutTimer.start();
+            }
+            onCanceled: { toastBackground.scale = 1.0; if (model.closable) timeoutTimer.start(); }
             onEntered: {
                 if (!root.closing) {
                     timeoutTimer.stop(); // you hover you stop clok if time != 0
@@ -154,7 +195,7 @@ PlasmaCore.Dialog {
             onExited: {
                 // prevent you from stop notif from byeing (only restart the clock if there's still time)
                 if (!root.closing) {
-                    if (model.closable) timeoutTimer.start();
+                    if (model.closable && !pressed && !containsMouse) timeoutTimer.start();
                 }
             }
 
@@ -186,6 +227,7 @@ PlasmaCore.Dialog {
                 repeat: false
                 onTriggered: {
                     root.visible = false;
+                    root.destroy()
                     killme(root)
                     root.destroy()
                 }

@@ -941,9 +941,9 @@ id: fullPopup
                     }
 
                     GridLayout {
-                        columns: 5
-                        rowSpacing: Kirigami.Units.gridUnit
-                        columnSpacing: Kirigami.Units.gridUnit
+                        columns: 3
+                        rowSpacing: Kirigami.Units.gridUnit * 2
+                        columnSpacing: Kirigami.Units.gridUnit * 2
                         Layout.fillWidth: true
 
                         MenuButton {
