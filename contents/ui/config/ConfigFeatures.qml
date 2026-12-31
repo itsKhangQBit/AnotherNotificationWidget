@@ -141,7 +141,7 @@ ScrollView {
 
         ComboBox {
             id: position
-            Kirigami.FormData.label: "Toast (Notification popup) Position:"
+            Kirigami.FormData.label: i18n("Toast (Notification popup) popup direction:")
             model: ["Top", "Bottom", "Left", "Right"]
             currentIndex: 0
 

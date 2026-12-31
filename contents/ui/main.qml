@@ -201,6 +201,8 @@ PlasmoidItem {
             
             MouseArea {
                 hoverEnabled: true
+                propagateComposedEvents: true
+                onClicked: (mouse) => { mouse.accepted = false }
                 PlasmaComponents.ToolTip.visible: containsMouse
                 PlasmaComponents.ToolTip.text: networkNameDisplay()
                 Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
@@ -214,6 +216,8 @@ PlasmoidItem {
 
             MouseArea {
                 hoverEnabled: true
+                propagateComposedEvents: true
+                onClicked: (mouse) => { mouse.accepted = false }
                 PlasmaComponents.ToolTip.visible: containsMouse
                 PlasmaComponents.ToolTip.text: volumeText()
                 Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
