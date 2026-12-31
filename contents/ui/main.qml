@@ -199,34 +199,32 @@ PlasmoidItem {
             anchors.centerIn: parent
             spacing: 4
             
-            MouseArea {
-                hoverEnabled: true
-                propagateComposedEvents: true
-                onClicked: (mouse) => { mouse.accepted = false }
-                PlasmaComponents.ToolTip.visible: containsMouse
-                PlasmaComponents.ToolTip.text: networkNameDisplay()
+            Kirigami.Icon {
+                id: wifiicon
+                source: networkicon
                 Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
                 Layout.preferredHeight: Layout.preferredWidth
-                Kirigami.Icon {
-                    id: wifiicon
-                    anchors.fill: parent
-                    source: networkicon
+
+                HoverHandler {
+                    id: wifiHover
                 }
+
+                PlasmaComponents.ToolTip.visible: wifiHover.hovered
+                PlasmaComponents.ToolTip.text: networkNameDisplay()
             }
 
-            MouseArea {
-                hoverEnabled: true
-                propagateComposedEvents: true
-                onClicked: (mouse) => { mouse.accepted = false }
-                PlasmaComponents.ToolTip.visible: containsMouse
+            Kirigami.Icon {
+                id: sound
+                source: volumeicon
+
+                HoverHandler {
+                    id: audioHover
+                }
+
+                PlasmaComponents.ToolTip.visible: audioHover.hovered
                 PlasmaComponents.ToolTip.text: volumeText()
                 Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
                 Layout.preferredHeight: Layout.preferredWidth
-                Kirigami.Icon {
-                    id: sound
-                    anchors.fill: parent
-                    source: volumeicon
-                }
             }
 
             PlasmaComponents.Label {
