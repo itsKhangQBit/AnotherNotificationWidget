@@ -101,14 +101,14 @@ PlasmaCore.Dialog {
         Qt.callLater(updateBlur)
     }
 
-    Behavior on y { id: animY; enabled: false; NumberAnimation { duration: 300; easing.type: Easing.OutQuad } }
+    Behavior on y { id: animY; enabled: false; NumberAnimation { duration: 300; easing.type: Easing.OutExpo } }
     Component.onCompleted: Qt.callLater(function() {
         animY.enabled = true
         notifRoot.opacity = 1.0;
     })
 
     Behavior on height {
-        NumberAnimation { duration: 200; easing.type: Easing.OutQuad }
+        NumberAnimation { duration: 200; easing.type: Easing.OutExpo }
     }
 
     hideOnWindowDeactivate: true
@@ -361,7 +361,7 @@ PlasmaCore.Dialog {
                                     cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor
                                 }
                                 opacity: 0.8
-                                wrapMode: Text.WordWrap
+                                wrapMode: Text.Wrap
                                 elide: Text.ElideRight
                                 // this guy doesn't know about object shows because he's in Vietnam and speaks Vietnamese!
                                 // ...what is object show? left the community

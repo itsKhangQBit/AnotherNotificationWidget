@@ -72,30 +72,6 @@ RowLayout {
             PlasmaComponents3.ToolTip {
                 text: i18n("Enable Wi-Fi")
             }
-
-            PlasmaComponents3.BusyIndicator {
-                parent: wifiSwitchButton
-                anchors {
-                    fill: wifiSwitchButton.contentItem
-                    leftMargin: wifiSwitchButton.indicator.width + wifiSwitchButton.spacing
-                }
-                z: 1
-
-                // Scanning may be too fast to notice. Prolong the animation up to at least `humanMoment`.
-                running: handler.scanning || timer.running
-                Timer {
-                    id: timer
-                    interval: Kirigami.Units.humanMoment
-                }
-                Connections {
-                    target: handler
-                    function onScanningChanged() {
-                        if (handler.scanning) {
-                            timer.restart();
-                        }
-                    }
-                }
-            }
         }
 
         PlasmaComponents3.Switch {
@@ -219,6 +195,45 @@ RowLayout {
 
     Item { Layout.fillWidth: true }
 
+    PlasmaComponents3.ToolButton {
+        id: rescanButton
+
+        icon.name: handler.scanning || timer.running ? "" : "view-refresh-symbolic"
+
+        KeyNavigation.left: hotspotButton.visible ? hotspotButton : hotspotButton.KeyNavigation.left
+        KeyNavigation.right: openEditorButton
+
+        onClicked: handler.requestScan()
+
+        PlasmaComponents3.ToolTip {
+            text: i18n("Rescan networks")
+        }
+
+        PlasmaComponents3.BusyIndicator {
+            parent: rescanButton
+            anchors {
+                fill: rescanButton.contentItem
+                leftMargin: rescanButton.indicator.width + rescanButton.spacing
+            }
+            z: 1
+
+            // Scanning may be too fast to notice. Prolong the animation up to at least `humanMoment`.
+            running: handler.scanning || timer.running
+            visible: handler.scanning || timer.running
+            Timer {
+                id: timer
+                interval: Kirigami.Units.humanMoment
+            }
+            Connections {
+                target: handler
+                function onScanningChanged() {
+                    if (handler.scanning) {
+                        timer.restart();
+                    }
+                }
+            }
+        }
+    }
     PlasmaComponents3.ToolButton {
         id: openEditorButton
 

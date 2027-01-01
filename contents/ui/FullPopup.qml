@@ -10,7 +10,6 @@ import Qt5Compat.GraphicalEffects 1.15
 import org.kde.notificationmanager as NotificationManager
 import org.kde.plasma.plasma5support as Plasma5Support
 import "funcs.js" as Funcs
-import "colorType.js" as ColorType
 import "qmlcomponents" as Components
 import org.kde.plasma.networkmanagement as PlasmaNM
 import org.kde.networkmanager as NMQt
@@ -628,6 +627,23 @@ id: fullPopup
                 }
             }
 
+            NightLightPage {
+                id: nightlightPage
+                quickpages: quickpages
+                visible: opacity > 0
+                opacity: mainLayout.quickpage === "nightlight" ? 1 : 0
+                height: parent.height
+                width: parent.width
+                Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.Linear; onRunningChanged: if (!running && quickControls.opacity === 0 && mainLayout.bufferpage !== "") { mainLayout.quickpage = mainLayout.bufferpage; mainLayout.bufferpage = "" } } }
+                x: mainLayout.quickpage === "nightlight" ? 0 : fullPopup.width
+                Behavior on x {
+                    NumberAnimation {
+                        duration: mainLayout.quickpage === "nightlight" ? 150 : 0
+                        easing.type: Easing.InExpo
+                    }
+                }
+            }
+
             ColumnLayout {
                 id: quickControls
                 visible: opacity > 0
@@ -843,6 +859,37 @@ id: fullPopup
                     font.pixelSize: Kirigami.Theme.defaultFont.pointSize * 1.5
                 }
 
+                ColumnLayout {
+                    id: wifistuff
+
+                    GridLayout {
+                        columns: 3
+                        rowSpacing: Kirigami.Units.gridUnit
+                        columnSpacing: Kirigami.Units.gridUnit * 2
+                        Layout.fillWidth: true
+
+                        Components.NetworkBtn {
+                            quickmenus: quickpages
+                            name: networkName
+                            icon:  network.activeConnectionIcon
+                            activation: wifiCheckChecked
+                        }
+
+                        Components.BluetoothBtn {
+                            quickpages: quickpages
+                        }
+
+                        Components.DarkMode {
+                            quickmenus: quickpages
+                        }
+
+                        Components.NightLight {
+                            quickpages: quickpages
+                            control: nightlightPage.control
+                        }
+                    }
+                }
+
                 RowLayout {
                     Kirigami.Icon {
                         source: (brightSlider.value >= 50) ? "brightness-high-symbolic" : "brightness-low-symbolic"
@@ -891,136 +938,6 @@ id: fullPopup
                     PlasmaComponents.ToolButton {
                         icon.name: "arrow-right-symbolic"
                         onClicked: quickpages.switchPageto("sound")
-                    }
-                }
-
-                ColumnLayout {
-                    id: wifistuff
-
-                    function getNetworkIcon() {
-                        // 1. Không tìm thấy card mạng nào
-                        let primary = quickControls.wifimorestate
-                        let signalStrength = quickControls.wifistat.signal
-                        console.log(primary)
-                        if (!primary) return "network-offline";
-
-                        let type = primary.type;
-                        let state = primary.state;
-
-                        // 2. Đang trong quá trình kết nối (Getting IP, Authorization required...)
-                        if (state.startsWith("connecting")) {
-                            if (type === "ethernet") return "network-wired-acquiring";
-                            if (type === "wifi") return "network-wireless-acquiring";
-                            if (type === "bt") return "network-bluetooth-acquiring";
-                        }
-
-                        // 3. Đã kết nối thành công
-                        if (state === "connected") {
-                            if (type === "ethernet") {
-                                return "network-wired-activated"; // Hoặc "network-wired"
-                            }
-                            if (type === "bt") {
-                                return "network-bluetooth-activated"; // Hoặc "network-bluetooth"
-                            }
-                            if (type === "wifi") {
-                                // Chia 5 nấc sóng chuẩn của KDE Plasma
-                                if (signalStrength >= 80) return "network-wireless-connected-100";
-                                if (signalStrength >= 60) return "network-wireless-connected-75";
-                                if (signalStrength >= 40) return "network-wireless-connected-50";
-                                if (signalStrength >= 20) return "network-wireless-connected-25";
-                                return "network-wireless-connected-00";
-                            }
-                        }
-
-                        // 4. Đã ngắt kết nối hoặc không khả dụng (Mất mạng)
-                        if (type === "ethernet") return "network-wired-unavailable";
-                        if (type === "wifi") return "network-wireless-disconnected";
-                        if (type === "bt") return "network-bluetooth-unavailable";
-
-                        return "network-offline";
-                    }
-
-                    GridLayout {
-                        columns: 3
-                        rowSpacing: Kirigami.Units.gridUnit * 2
-                        columnSpacing: Kirigami.Units.gridUnit * 2
-                        Layout.fillWidth: true
-
-                        MenuButton {
-                            quickpages: quickpages
-                            name: networkName
-                            icon: network.activeConnectionIcon
-                            page: "wifi"
-                            activation: wifiCheckChecked
-                            quickfunc: () => {
-                                if(!wifiCheckVisible) { return; }
-                                if(!isAirplane) {
-                                    network.handler.enableWireless(!wifiCheckChecked); 
-                                } else {
-                                    network.handler.enableAirplaneMode(false);
-                                    PlasmaNM.Configuration.airplaneModeEnabled = false;
-                                }
-                            }
-                        }
-
-                        MenuButton {
-                            quickpages: quickpages
-                            name: Funcs.getBtDevice(btManager).message
-                            icon: {
-                                if (BluezQt.Manager.connectedDevices.length > 0) {
-                                    return "network-bluetooth-activated-symbolic";
-                                }
-                                if (!BluezQt.Manager.bluetoothOperational) {
-                                    return "network-bluetooth-inactive-symbolic";
-                                }
-                                return "network-bluetooth-symbolic";
-                            }
-                            page: "bluetooth"
-                            activation: Funcs.getBtDevice(btManager).active
-                            quickfunc: () => Funcs.toggleBluetooth(btManager)
-
-                            property QtObject btManager : BluezQt.Manager
-                        }
-
-                        MenuButton {
-                            quickpages: quickpages
-                            name: i18n("Dark mode")
-                            icon: "weather-clear-night-symbolic"
-                            page: "bluetooth"
-                            activation: isDarkTheme
-                            moreActions: false
-                            quickfunc: () => {
-                                var colorSchemeName = isDarkTheme ? generalLightTheme : generalDarkTheme
-                                executable.swapColorScheme(`${command}"${colorSchemeName}"`);
-                                isDarkTheme = !isDarkTheme
-                            }
-
-                            property bool preferChangeGlobalTheme: false
-                            property string generalLightTheme: "BreezeLight"
-                            property string generalDarkTheme: "BreezeDark"
-
-                            property bool isDarkTheme: ColorType.isDark(Kirigami.Theme.backgroundColor)
-                            property string command: root.preferChangeGlobalTheme ? 
-                            "plasma-apply-lookandfeel -a " : 
-                            "plasma-apply-colorscheme "
-
-                            Plasma5Support.DataSource {
-                                id: executable
-                                engine: "executable"
-                                connectedSources: []
-                                onNewData: { 
-                                    disconnectSource(sourceName)
-                                }
-                                
-                                function exec(cmd) {
-                                    connectSource(cmd)
-                                }
-
-                                function swapColorScheme(what) {
-                                    exec(what)
-                                }
-                            }
-                        }
                     }
                 }
             }

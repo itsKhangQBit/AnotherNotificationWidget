@@ -12,35 +12,21 @@ import "../lib" as Lib
 import org.kde.plasma.private.brightnesscontrolplugin
 
 
-Lib.CardButton {
+MenuButton {
     id: nightLight
 
     Layout.fillHeight: true
     Layout.fillWidth: true
 
-    visible: root.showNightLight
-    title: i18n("Night Light")
-    shouldStickIconSize: true
+    property var quickpages
+    activation: control.enabled && !control.inhibited
+    moreActions: false
+    page: "nightlight"
+    name: i18n("Night Light")
 
-    property var control: nightLightPage.control
+    property var control
 
-    Kirigami.Icon {
-        anchors.fill: parent
-        source: {
-            if (!control.enabled) {
-                return "redshift-status-on"; // not configured: show generic night light icon rather "manually turned off" icon
-            } else if (!control.running) {
-                return "redshift-status-off";
-            } else if (control.daylight && control.targetTemperature != 6500) { // show daylight icon only when temperature during the day is actually modified
-                return "redshift-status-day";
-            } else {
-                return "redshift-status-on";
-            }
-        }
-    }
+    icon: (control.enabled && !control.inhibited) ? "redshift-status-on" : "redshift-status-off"
 
-    onClicked: {
-        var pageHeight =  nightLightPage.contentItemHeight + nightLightPage.headerHeight;
-        fullRep.togglePage(fullRep.defaultInitialWidth, pageHeight, nightLightPage);
-    }
+    quickfunc: () => { quickpages.switchPageto("nightlight") }
 }

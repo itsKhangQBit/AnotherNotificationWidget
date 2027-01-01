@@ -5,44 +5,24 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
 import org.kde.bluezqt as BluezQt
 
-import "../lib" as Lib
-import "../js/funcs.js" as Funcs
+import "../funcs.js" as Funcs
 
-
-Lib.CardButton {
-    id:bt
-    
-    // BLUETOOTH
-    property QtObject btManager : BluezQt.Manager
-    property alias sourceColor: icon.sourceColor
-    visible: true
-    showContentOverflowIndicator: isLongButton
-
-    Layout.fillWidth: true
-    Layout.fillHeight: true
-
-    heading: isLongButton ? "Bluetooth" : ""
-    
-    title: Funcs.getBtDevice().message
-    Lib.Icon {
-        id: icon
-        anchors.fill: parent
-        fullSizeIcon: bt.fullSizeIcon
-        source: {
-            if (BluezQt.Manager.connectedDevices.length > 0) {
-                return "network-bluetooth-activated-symbolic";
-            }
-            if (!BluezQt.Manager.bluetoothOperational) {
-                return "network-bluetooth-inactive-symbolic";
-            }
-            return "network-bluetooth-symbolic";
+MenuButton {
+    // Data is taken from FullPopup.qml, i hate Qt QMl's behaviour here
+    quickpages: quickpages
+    name: Funcs.getBtDevice(btManager).message
+    icon: {
+        if (BluezQt.Manager.connectedDevices.length > 0) {
+            return "network-bluetooth-activated-symbolic";
         }
-        selected:  Funcs.getBtDevice().active
-        enableQuickAction: (isLongButton || showTitle) && root.enableQuickActions
+        if (!BluezQt.Manager.bluetoothOperational) {
+            return "network-bluetooth-inactive-symbolic";
+        }
+        return "network-bluetooth-symbolic";
+    }
+    page: "bluetooth"
+    activation: Funcs.getBtDevice(btManager).active
+    quickfunc: () => Funcs.toggleBluetooth(btManager)
 
-        onQuickActionTriggered: Funcs.toggleBluetooth();
-    }
-    onClicked: {
-       fullRep.togglePage(fullRep.defaultInitialWidth, 400, bluetoothPage);
-    }
+    property QtObject btManager : BluezQt.Manager
 }

@@ -12,7 +12,7 @@ PlasmoidItem {
 
     // do we really have to have a different name?
     property int toastheight: 110
-    property int toastwidth: 300
+    property int toastwidth: 330
     property alias win11Notif: win11Notifications
     readonly property bool onTaskbar: Plasmoid.location === PlasmaCore.Types.TopEdge || Plasmoid.location === PlasmaCore.Types.BottomEdge || Plasmoid.location === PlasmaCore.Types.LeftEdge || Plasmoid.location === PlasmaCore.Types.RightEdge
 
