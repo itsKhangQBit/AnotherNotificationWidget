@@ -1,0 +1,925 @@
+# Translation of anothernotifwidget in LANGUAGE
+# Copyright (C) 2026
+# This file is distributed under the same license as the anothernotifwidget package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: anothernotifwidget\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-31 19:07+0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: ../metadata.desktop
+msgid "Another Notification Widget"
+msgstr ""
+
+#: ../contents/config/config.qml
+msgid "Appearance"
+msgstr ""
+
+#: ../contents/config/config.qml ../contents/ui/config/ConfigFeatures.qml
+msgid "Features"
+msgstr ""
+
+#: ../contents/ui/BluetoothPage.qml
+msgid "Bluetooth"
+msgstr ""
+
+#: ../contents/ui/BluetoothPage.qml
+msgid "Pair Device…"
+msgstr ""
+
+#: ../contents/ui/BluetoothPage.qml
+msgid "Enable"
+msgstr ""
+
+#: ../contents/ui/BluetoothPage.qml
+msgid "No Bluetooth adapters available"
+msgstr ""
+
+#: ../contents/ui/BluetoothPage.qml
+msgid "Bluetooth is disabled"
+msgstr ""
+
+#: ../contents/ui/BluetoothPage.qml
+msgid "No devices paired"
+msgstr ""
+
+#: ../contents/ui/components/battery/BatteryItem.qml
+msgid "Charging"
+msgstr ""
+
+#: ../contents/ui/components/battery/BatteryItem.qml
+msgid "Discharging"
+msgstr ""
+
+#: ../contents/ui/components/battery/BatteryItem.qml
+msgid "Fully Charged"
+msgstr ""
+
+#: ../contents/ui/components/battery/BatteryItem.qml
+msgid "Not Charging"
+msgstr ""
+
+#: ../contents/ui/components/battery/BatteryItem.qml
+msgctxt "Battery is currently not present in the bay"
+msgid "Not present"
+msgstr ""
+
+#: ../contents/ui/components/battery/BatteryItem.qml ../contents/ui/qmlcomponents/Battery.qml
+msgctxt "Placeholder is battery percentage"
+msgid "%1%"
+msgstr ""
+
+#: ../contents/ui/components/battery/BatteryItem.qml
+msgid "This battery's health is at only %1% and it should be replaced. Contact the manufacturer."
+msgstr ""
+
+#: ../contents/ui/components/battery/BatteryItem.qml
+msgid "Time To Full:"
+msgstr ""
+
+#: ../contents/ui/components/battery/BatteryItem.qml
+msgid "Remaining Time:"
+msgstr ""
+
+#: ../contents/ui/components/battery/BatteryItem.qml
+msgctxt "@info"
+msgid "Estimating…"
+msgstr ""
+
+#: ../contents/ui/components/battery/BatteryItem.qml
+msgid "Battery Health:"
+msgstr ""
+
+#: ../contents/ui/components/battery/BatteryItem.qml
+msgctxt "Placeholder is battery health percentage"
+msgid "%1%"
+msgstr ""
+
+#: ../contents/ui/components/battery/BatteryItem.qml
+msgid "Battery is configured to charge up to approximately %1%."
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerManagementItem.qml
+msgctxt "@title:group"
+msgid "Sleep and Screen Locking after Inactivity"
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerManagementItem.qml ../contents/ui/components/battery/PowerProfileItem.qml
+msgid "Power Management"
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerManagementItem.qml
+msgctxt "Sleep and Screen Locking after Inactivity"
+msgid "Blocked"
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerManagementItem.qml
+msgctxt "Sleep and Screen Locking after Inactivity"
+msgid "Automatic"
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerManagementItem.qml
+msgctxt "@option:check Manually block sleep and screen locking after inactivity"
+msgid "Manually block"
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerManagementItem.qml
+msgid "Failed to unblock automatic sleep and screen locking"
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerManagementItem.qml
+msgid "Failed to block automatic sleep and screen locking"
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerManagementItem.qml
+msgctxt "Minimize the length of this string as much as possible"
+msgid "Your laptop is configured not to sleep when closing the lid while an external monitor is connected."
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerManagementItem.qml
+msgid "%1 application is currently blocking sleep and screen locking:"
+msgid_plural "%1 applications are currently blocking sleep and screen locking:"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ../contents/ui/components/battery/PowerManagementItem.qml
+msgid "%1 is currently blocking sleep and screen locking (%2)"
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerManagementItem.qml
+msgid "%1 is currently blocking sleep and screen locking (unknown reason)"
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerManagementItem.qml
+msgid "An application is currently blocking sleep and screen locking (%1)"
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerManagementItem.qml
+msgid "An application is currently blocking sleep and screen locking (unknown reason)"
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerManagementItem.qml
+msgctxt "Application name: reason for preventing sleep and screen locking"
+msgid "%1: %2"
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerManagementItem.qml
+msgctxt "Application name: reason for preventing sleep and screen locking"
+msgid "%1: unknown reason"
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerManagementItem.qml
+msgctxt "Application name: reason for preventing sleep and screen locking"
+msgid "Unknown application: %1"
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerManagementItem.qml
+msgctxt "Application name: reason for preventing sleep and screen locking"
+msgid "Unknown application: unknown reason"
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerProfileItem.qml
+msgid "Power Save"
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerProfileItem.qml
+msgid "Balanced"
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerProfileItem.qml
+msgid "Performance"
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerProfileItem.qml
+msgid "Power Profile"
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerProfileItem.qml
+msgctxt "Power profile"
+msgid "Not available"
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerProfileItem.qml
+msgid "Failed to activate %1 mode"
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerProfileItem.qml
+msgid "Performance mode has been disabled to reduce heat generation because the computer has detected that it may be sitting on your lap."
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerProfileItem.qml
+msgid "Performance mode is unavailable because the computer is running too hot."
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerProfileItem.qml
+msgid "Performance mode is unavailable."
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerProfileItem.qml
+msgid "Performance may be lowered to reduce heat generation because the computer has detected that it may be sitting on your lap."
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerProfileItem.qml
+msgid "Performance may be reduced because the computer is running too hot."
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerProfileItem.qml
+msgid "Performance may be reduced."
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerProfileItem.qml
+msgid "One application has requested activating %2:"
+msgid_plural "%1 applications have requested activating %2:"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ../contents/ui/components/battery/PowerProfileItem.qml
+msgctxt "%1 is the name of the application, %2 is the reason provided by it for activating performance mode"
+msgid "%1: %2"
+msgstr ""
+
+#: ../contents/ui/components/battery/PowerProfileItem.qml
+msgid "Power profiles may be supported on your device.<nl/>Try installing the <command>power-profiles-daemon</command> package using your distribution's package manager and restarting the system."
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml ../contents/ui/components/network/ConnectionItem.qml ../contents/ui/NetworkPg.qml
+msgid "Disconnect"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml ../contents/ui/components/network/ConnectionItem.qml ../contents/ui/NetworkPg.qml
+msgid "Connect"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml
+msgid "Browse Files"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml
+msgid "Send File"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml ../contents/ui/components/network/DetailsText.qml
+msgid "Copy"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml
+msgid "Yes"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml
+msgid "No"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml
+msgctxt "@label %1 is human-readable adapter name, %2 is HCI"
+msgid "%1 (%2)"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml
+msgid "Remote Name"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml
+msgid "Address"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml
+msgid "Paired"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml
+msgid "Trusted"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml
+msgid "Adapter"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml
+msgid "Disconnecting"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml
+msgid "Connecting"
+msgstr ""
+
+#. i18n("Connected, ↓ %1/s, ↑ %2/s",
+#. KCoreAddons.Format.formatByteSize(rxSpeed),
+#. KCoreAddons.Format.formatByteSize(txSpeed))
+#. } else {
+#.
+#: ../contents/ui/components/bluetooth/DeviceItem.qml ../contents/ui/components/network/ConnectionItem.qml ../contents/ui/funcs.js ../contents/ui/NetworkPg.qml
+msgid "Connected"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml
+msgid "Connection failed"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml
+msgid "Audio device"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml
+msgid "Input device"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml
+msgid "Phone"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml
+msgid "File transfer"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml
+msgid "Send file"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml
+msgid "Input"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml
+msgid "Audio"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml ../contents/ui/qmlcomponents/NetworkBtn.qml
+msgid "Network"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml
+msgid "Other device"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/DeviceItem.qml
+msgid "%1% Battery"
+msgstr ""
+
+#: ../contents/ui/components/bluetooth/Header.qml
+msgid "Configure Bluetooth"
+msgstr ""
+
+#: ../contents/ui/components/brightness/BrightnessItem.qml
+msgctxt "Backlight on or off"
+msgid "Off"
+msgstr ""
+
+#: ../contents/ui/components/brightness/BrightnessItem.qml
+msgctxt "Brightness level"
+msgid "Low"
+msgstr ""
+
+#: ../contents/ui/components/brightness/BrightnessItem.qml
+msgctxt "Brightness level"
+msgid "Medium"
+msgstr ""
+
+#: ../contents/ui/components/brightness/BrightnessItem.qml
+msgctxt "Brightness level"
+msgid "High"
+msgstr ""
+
+#: ../contents/ui/components/brightness/BrightnessItem.qml
+msgctxt "Backlight on or off"
+msgid "On"
+msgstr ""
+
+#: ../contents/ui/components/brightness/BrightnessItem.qml
+msgctxt "Placeholder is brightness percentage"
+msgid "%1%"
+msgstr ""
+
+#: ../contents/ui/components/brightness/BrightnessItem.qml
+msgctxt "Display brightness"
+msgid "Brightness"
+msgstr ""
+
+#: ../contents/ui/components/brightness/BrightnessItem.qml
+msgctxt "Placeholder is display name"
+msgid "Display Brightness - %1"
+msgstr ""
+
+#: ../contents/ui/components/brightness/KeyboardColorItem.qml
+msgid "Follow accent color"
+msgstr ""
+
+#: ../contents/ui/components/mediaPlayer/AlbumArtStackView.qml ../contents/ui/qmlcomponents/MediaPlayer.qml
+msgid "No title"
+msgstr ""
+
+#: ../contents/ui/components/mediaPlayer/AlbumArtStackView.qml ../contents/ui/qmlcomponents/MediaPlayer.qml
+msgid "No media playing"
+msgstr ""
+
+#: ../contents/ui/components/mediaPlayer/ExpandedRepresentation.qml
+msgctxt "Remaining time for song e.g -5:42"
+msgid "-%1"
+msgstr ""
+
+#: ../contents/ui/components/mediaPlayer/ExpandedRepresentation.qml
+msgctxt "@action:button"
+msgid "Shuffle"
+msgstr ""
+
+#: ../contents/ui/components/mediaPlayer/ExpandedRepresentation.qml
+msgctxt "Play previous track"
+msgid "Previous Track"
+msgstr ""
+
+#: ../contents/ui/components/mediaPlayer/ExpandedRepresentation.qml
+msgctxt "Pause playback"
+msgid "Pause"
+msgstr ""
+
+#: ../contents/ui/components/mediaPlayer/ExpandedRepresentation.qml
+msgctxt "Start playback"
+msgid "Play"
+msgstr ""
+
+#: ../contents/ui/components/mediaPlayer/ExpandedRepresentation.qml
+msgctxt "Play next track"
+msgid "Next Track"
+msgstr ""
+
+#: ../contents/ui/components/mediaPlayer/ExpandedRepresentation.qml
+msgid "Repeat Track"
+msgstr ""
+
+#: ../contents/ui/components/mediaPlayer/ExpandedRepresentation.qml
+msgid "Repeat"
+msgstr ""
+
+#: ../contents/ui/components/network/ConnectionItem.qml
+msgid "Show Network's QR Code"
+msgstr ""
+
+#: ../contents/ui/components/network/ConnectionItem.qml
+msgid "Configure…"
+msgstr ""
+
+#: ../contents/ui/components/network/ConnectionItem.qml
+msgid "Speed"
+msgstr ""
+
+#: ../contents/ui/components/network/ConnectionItem.qml
+msgid "Details"
+msgstr ""
+
+#: ../contents/ui/components/network/ConnectionItem.qml
+msgctxt "@info:tooltip"
+msgid "Current download speed is %1 kibibytes per second; current upload speed is %2 kibibytes per second"
+msgstr ""
+
+#: ../contents/ui/components/network/ConnectionItem.qml
+msgid "Connected, ⬇ %1/s, ⬆ %2/s"
+msgstr ""
+
+#: ../contents/ui/components/network/ConnectionListPage.qml
+msgid "You need to log in to this network"
+msgstr ""
+
+#: ../contents/ui/components/network/ConnectionListPage.qml
+msgctxt "@action:button"
+msgid "Log in"
+msgstr ""
+
+#: ../contents/ui/components/network/ConnectionListPage.qml
+msgid "Airplane mode is enabled"
+msgstr ""
+
+#: ../contents/ui/components/network/ConnectionListPage.qml
+msgid "Wireless and mobile networks are deactivated"
+msgstr ""
+
+#: ../contents/ui/components/network/ConnectionListPage.qml
+msgid "Wireless is deactivated"
+msgstr ""
+
+#: ../contents/ui/components/network/ConnectionListPage.qml
+msgid "Mobile network is deactivated"
+msgstr ""
+
+#: ../contents/ui/components/network/ConnectionListPage.qml
+msgid "No matches"
+msgstr ""
+
+#: ../contents/ui/components/network/ConnectionListPage.qml
+msgid "No available connections"
+msgstr ""
+
+#: ../contents/ui/components/network/ShareNetworkQrCodePage.qml
+msgid "Scan this QR code with another device to connect to the \"%1\" network."
+msgstr ""
+
+#: ../contents/ui/components/network/Toolbar.qml
+msgid "Enable Wi-Fi"
+msgstr ""
+
+#: ../contents/ui/components/network/Toolbar.qml
+msgid "Enable mobile network"
+msgstr ""
+
+#: ../contents/ui/components/network/Toolbar.qml
+msgctxt "@info"
+msgid "Disable airplane mode<nl/><nl/>This will enable Wi-Fi and Bluetooth"
+msgstr ""
+
+#: ../contents/ui/components/network/Toolbar.qml
+msgctxt "@info"
+msgid "Enable airplane mode<nl/><nl/>This will disable Wi-Fi and Bluetooth"
+msgstr ""
+
+#: ../contents/ui/components/network/Toolbar.qml
+msgid "Hotspot"
+msgstr ""
+
+#: ../contents/ui/components/network/Toolbar.qml
+msgid "Disable Hotspot"
+msgstr ""
+
+#: ../contents/ui/components/network/Toolbar.qml
+msgid "Create Hotspot"
+msgstr ""
+
+#: ../contents/ui/components/network/Toolbar.qml
+msgid "Configure network connections…"
+msgstr ""
+
+#: ../contents/ui/components/network/TrafficMonitor.qml
+msgid "/s"
+msgstr ""
+
+#: ../contents/ui/components/network/TrafficMonitor.qml
+msgid "Upload"
+msgstr ""
+
+#: ../contents/ui/components/network/TrafficMonitor.qml
+msgid "Download"
+msgstr ""
+
+#: ../contents/ui/components/volume/ListItemBase.qml
+msgid "Currently not recording"
+msgstr ""
+
+#: ../contents/ui/components/volume/ListItemBase.qml
+msgid "Currently not playing"
+msgstr ""
+
+#: ../contents/ui/components/volume/ListItemBase.qml
+msgctxt "@action:button"
+msgid "Additional Options"
+msgstr ""
+
+#: ../contents/ui/components/volume/ListItemBase.qml
+msgid "Show additional options for %1"
+msgstr ""
+
+#: ../contents/ui/components/volume/ListItemBase.qml
+msgctxt "@action:button"
+msgid "Unmute"
+msgstr ""
+
+#: ../contents/ui/components/volume/ListItemBase.qml
+msgctxt "@action:button"
+msgid "Mute"
+msgstr ""
+
+#: ../contents/ui/components/volume/ListItemBase.qml
+msgid "Unmute %1"
+msgstr ""
+
+#: ../contents/ui/components/volume/ListItemBase.qml
+msgid "Mute %1"
+msgstr ""
+
+#: ../contents/ui/components/volume/ListItemBase.qml
+msgctxt "Accessibility data on volume slider"
+msgid "Adjust volume for %1"
+msgstr ""
+
+#: ../contents/ui/components/volume/ListItemBase.qml
+msgctxt "volume percentage"
+msgid "%1%"
+msgstr ""
+
+#: ../contents/ui/components/volume/ListItemBase.qml
+msgctxt "only used for sizing, should be widest possible string"
+msgid "100%"
+msgstr ""
+
+#: ../contents/ui/components/volume/StreamListItem.qml
+msgid "Stream name not found"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Applet panel appearance"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Percentage font family:"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Default"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Percentage font size:"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Percentage font formatting:"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Bold"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Italic"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Underline"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Percentage position:"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Right"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Percentage font padding:"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Percentage fixed color:"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Enable dynamic percentage color"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Custom dynamic color:"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "High percentage"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Midrange percentage"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Low percentage"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Change color to Midrange when below:"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Change color to Low when below:"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Icon size:"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Vertical battery icon"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Show percentage"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Show icon"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Applet popup appearance"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Left"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Center"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Other customizations"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Sleep blocking tab title font size:"
+msgstr ""
+
+#: ../contents/ui/config/ConfigAppearance.qml
+msgid "Sleep blocking tab item font size:"
+msgstr ""
+
+#: ../contents/ui/config/ConfigFeatures.qml
+msgid "Add leading zero before:"
+msgstr ""
+
+#: ../contents/ui/config/ConfigFeatures.qml
+msgid "Hours"
+msgstr ""
+
+#: ../contents/ui/config/ConfigFeatures.qml
+msgid "Minutes"
+msgstr ""
+
+#: ../contents/ui/config/ConfigFeatures.qml
+msgid "Simplified time"
+msgstr ""
+
+#: ../contents/ui/config/ConfigFeatures.qml
+msgid "Enable time remaining"
+msgstr ""
+
+#: ../contents/ui/config/ConfigFeatures.qml
+msgid "Enable battery health"
+msgstr ""
+
+#: ../contents/ui/config/ConfigFeatures.qml
+msgid "Use 12-hour format"
+msgstr ""
+
+#: ../contents/ui/config/ConfigFeatures.qml
+msgid "Toast (Notification popup) popup direction:"
+msgstr ""
+
+#: ../contents/ui/FullPopup.qml
+msgid "Notifications"
+msgstr ""
+
+#: ../contents/ui/FullPopup.qml
+msgid "Clear All"
+msgstr ""
+
+#: ../contents/ui/FullPopup.qml
+msgid "No new notifications"
+msgstr ""
+
+#: ../contents/ui/FullPopup.qml
+msgid "Quick Controls"
+msgstr ""
+
+#: ../contents/ui/FullPopup.qml
+msgid "Mute"
+msgstr ""
+
+#: ../contents/ui/FullPopup.qml
+msgid "Dark mode"
+msgstr ""
+
+#: ../contents/ui/funcs.js
+msgid "Disabled"
+msgstr ""
+
+#: ../contents/ui/funcs.js
+msgid "Unavailable"
+msgstr ""
+
+#: ../contents/ui/funcs.js
+msgid "Offline"
+msgstr ""
+
+#: ../contents/ui/funcs.js
+msgid "Not Connected"
+msgstr ""
+
+#: ../contents/ui/funcs.js
+msgid "On"
+msgstr ""
+
+#: ../contents/ui/funcs.js
+msgid "Disconnected"
+msgstr ""
+
+#: ../contents/ui/main.qml
+msgid "Volume: "
+msgstr ""
+
+#: ../contents/ui/main.qml
+msgid "Connected to "
+msgstr ""
+
+#: ../contents/ui/NetworkPg.qml
+msgid "Networks"
+msgstr ""
+
+#: ../contents/ui/NetworkPg.qml
+msgid "Hidden network"
+msgstr ""
+
+#: ../contents/ui/qmlcomponents/ColorSchemeSwitcher.qml
+msgid "Dark Theme"
+msgstr ""
+
+#: ../contents/ui/qmlcomponents/DndButton.qml
+msgid "Do Not Disturb"
+msgstr ""
+
+#: ../contents/ui/qmlcomponents/KDEConnect.qml
+msgid "KDE Connect"
+msgstr ""
+
+#: ../contents/ui/qmlcomponents/NetworkBtn.qml
+msgid "Wi-Fi"
+msgstr ""
+
+#: ../contents/ui/qmlcomponents/NetworkBtn.qml
+msgid "Airplane mode"
+msgstr ""
+
+#: ../contents/ui/qmlcomponents/NightLight.qml
+msgid "Night Light"
+msgstr ""
+
+#: ../contents/ui/qmlcomponents/RedShift.qml
+msgid "Night Color"
+msgstr ""
+
+#: ../contents/ui/qmlcomponents/ScreenshotBtn.qml
+msgid "Screenshot"
+msgstr ""
+
+#: ../contents/ui/qmlcomponents/SystemActions.qml
+msgid "Power Off"
+msgstr ""
+
+#: ../contents/ui/qmlcomponents/UserAvatar.qml
+msgid "%1@%2"
+msgstr ""
+
+#: ../contents/ui/qmlcomponents/Volume.qml
+msgid "Volume"
+msgstr ""
+
+#: ../contents/ui/Toasty.qml
+msgid "Expand notification"
+msgstr ""
+
+#: ../contents/ui/VolumePage.qml
+msgid "Audio Volume"
+msgstr ""
+
+#: ../contents/ui/VolumePage.qml
+msgid "No output or input devices found"
+msgstr ""
+
+#: ../contents/ui/VolumePage.qml
+msgid "Device name not found"
+msgstr ""
+
+#: ../contents/ui/VolumePage.qml
+msgid "Devices"
+msgstr ""
+
+#: ../contents/ui/VolumePage.qml
+msgid "Applications"
+msgstr ""
+
+#: ../contents/ui/VolumePage.qml
+msgid "Force mute all playback devices"
+msgstr ""
+
+#: ../contents/ui/VolumePage.qml
+msgid "Configure Audio Devices"
+msgstr ""
+
+#: ../contents/ui/VolumePage.qml
+msgid "No applications playing or recording audio"
+msgstr ""
+
+#: ../contents/ui/VolumePage.qml
+msgctxt "@info"
+msgid "Prolonged use of this feature will damage the device's speakers. Only use it temporarily to make quiet media audible."
+msgstr ""
+
+#: ../contents/ui/VolumePage.qml
+msgid "Raise maximum volume"
+msgstr ""
