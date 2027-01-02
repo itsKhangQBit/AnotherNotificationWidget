@@ -54,9 +54,9 @@ PlasmoidItem {
         toastHeight: toastheight
     }
 
-    Repeater {
+    Instantiator {
         model: win11Notifications
-        delegate: Item {
+        delegate: QtObject {
             Component.onCompleted: {
                 if (onTaskbar && !root.expanded) createToast(model, model.notificationId);
                 
@@ -144,8 +144,7 @@ PlasmoidItem {
                     }
                 } else {
                     console.log("Hints might be undefined");
-                }
-                */
+                }*/
             }
         }
     }
