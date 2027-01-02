@@ -167,12 +167,15 @@ PlasmaCore.Dialog {
             }
             onClicked: {
                 if (root.model.hasDefaultAction) {
-                    win11Notif.invokeDefaultAction(win11Notif.index(model.index, 0), NotificationManager.Notifications.Close)
+                    win11Notif.invokeDefaultAction(win11Notif.index(model.index, 0), NotificationManager.Notifications.None)
+                    win11Notif.expire(win11Notif.index(model.index, 0))
                 }
                 else try {
-                    win11Notif.invokeAction(win11Notif.index(root.model.index, 0), root.model.actionNames[1], NotificationManager.Notifications.Close)
+                    win11Notif.invokeAction(win11Notif.index(root.model.index, 0), root.model.actionNames[1], NotificationManager.Notifications.None)
+                    win11Notif.expire(win11Notif.index(model.index, 0))
                 } catch(e) {
                     qtOpexExternal(model.index, model.urls)
+                    win11Notif.expire(win11Notif.index(model.index, 0))
                 }
                 destroyme()
             }
