@@ -15,12 +15,7 @@ PlasmaCore.Dialog {
     id: root
 
     property var notifIndex: 0
-    property var activeIds: []
     property var popdirection: 0
-    readonly property bool exists: activeIds.includes(notifIndex)
-    onExistsChanged: {
-        if (!exists) destroyme()
-    }
     property bool closing: false
     property int timeoutinterval: 3000
     property int targetY: 60
@@ -52,13 +47,12 @@ PlasmaCore.Dialog {
 
         // is itemIndex a real item?
         if (!itemIndex.valid) {
-            console.log("Oh shoot, notification is deleted");
             // we want to close the notifications right away, it's deleted!! return;
             destroyme()
         }
-        if (urls && urls.length > 0) {
-            Qt.openUrlExternally(urls[0]);
-        }
+        urls.forEach((url) => {
+            Qt.openUrlExternally(url);
+        })
     }
 
     signal killme(var toasty)

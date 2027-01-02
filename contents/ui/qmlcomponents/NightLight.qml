@@ -5,7 +5,8 @@ import QtQuick.Controls 2.0
 
 import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as Plasma5Support
-import org.kde.kirigami as Kirigami 
+import org.kde.kirigami as Kirigami
+import org.kde.kcmutils as KCMUtils
 
 import "../lib" as Lib
 
@@ -18,9 +19,8 @@ MenuButton {
     Layout.fillHeight: true
     Layout.fillWidth: true
 
-    property var quickpages
     activation: control.enabled && !control.inhibited
-    moreActions: false
+    moreActions: true
     page: "nightlight"
     name: i18n("Night Light")
 
@@ -28,5 +28,12 @@ MenuButton {
 
     icon: (control.enabled && !control.inhibited) ? "redshift-status-on" : "redshift-status-off"
 
-    quickfunc: () => { quickpages.switchPageto("nightlight") }
+    quickfunc: function() {
+        if (!control.enabled) {
+            KCMUtils.KCMLauncher.openSystemSettings("kcm_nightlight");
+            return;
+        }
+        if (typeof NightLightInhibitor !== "undefined") NightLightInhibitor.toggleInhibition();
+        else control.toggleInhibition();
+    }
 }

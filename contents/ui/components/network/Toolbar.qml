@@ -132,7 +132,7 @@ RowLayout {
         visible: handler.hotspotSupported
         checkable: true
 
-        text: i18n("Hotspot")
+        text: ""//i18n("Hotspot")
         icon.name: "network-wireless-hotspot"
 
         KeyNavigation.left: planeModeSwitchButton.visible ? planeModeSwitchButton : planeModeSwitchButton.KeyNavigation.left

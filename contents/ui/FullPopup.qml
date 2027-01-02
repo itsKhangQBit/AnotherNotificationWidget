@@ -111,106 +111,14 @@ id: fullPopup
             console.log("Notification is deleted :(");
             return;
         }
-        if (urls && urls.length > 0) {
-            Qt.openUrlExternally(urls[0]);
-        }
+        urls.forEach((url) => {
+            Qt.openUrlExternally(url);
+        })
     }
 
     // had to make this so listview won't reload model...
     ListModel {
         id: wifiListModel
-    }
-
-    function removewifi(bssid) {
-        for (let wifiselected = 0; wifiselected < wifiListModel.count; wifiselected++) {
-            if (wifiListModel.get(wifiselected).bssid === bssid) {
-                wifiListModel.remove(wifiselected);
-                break;
-            }
-        }
-    }
-
-    // luckily the commands already parsed stuff for us!
-    function updateWeeFeelist(parsedList) {
-        return;
-        try {
-            let wifis = [];
-            let bssids = parsedList.map(item => item.bssid) // we can map!?
-
-            //remove if wifi is gone, bottom2top
-            for (let wifiModelcount = wifiListModel.count - 1; wifiModelcount >= 0; wifiModelcount--) {
-                let currentBssid = wifiListModel.get(wifiModelcount).bssid
-                if (bssids.indexOf(currentBssid) === -1) wifiListModel.setProperty(wifiModelcount, "removing", true)
-            }
-
-            // add new wifis
-            for (let wificount = 0; wificount < parsedList.length; wificount++) {
-                let exist = false;
-                // scrolls thru wifiListModel to find existing wifi
-                for (let wifiModelcount = 0; wifiModelcount < wifiListModel.count; wifiModelcount++) {
-                    if (wifiListModel.get(wifiModelcount).bssid === parsedList[wificount].bssid) {
-                        exist = true;
-                        // we update the signal strength
-                        if (wifiListModel.get(wifiModelcount).signal !== parsedList[wificount].signal) wifiListModel.setProperty(wifiModelcount, "signal", parsedList[wificount].signal)
-                        break;
-                    }
-                }
-                if (!exist) {
-                    wifiListModel.append({
-                        "ssid": parsedList[wificount].ssid,
-                        "bssid": parsedList[wificount].bssid,
-                        "signal": parsedList[wificount].signal,
-                        "security": parsedList[wificount].security,
-                        "connected": false,
-                        "removing": false // add this so we can animate wifi, check out the battery project's SleepBlocker.qml for more
-                    })
-                }
-            }
-
-            // final sort (based on signal)
-            // this is bubble sort, wifi list is not a bunch like 2763... so sorting time might be the same as more efficient ones
-            for (let wifi1 = 0; wifi1 < wifiListModel.count - 1; wifi1++) {
-                for (let wifi2 = wifi1 + 1; wifi2 < wifiListModel.count; wifi2++) {
-
-                    let signal1 = wifiListModel.get(wifi1).signal;
-                    let signal2 = wifiListModel.get(wifi2).signal;
-
-                    if (signal2 > signal1) {
-                        wifiListModel.move(wifi2, wifi1, 1); // so this is move element2 (only element2 because 1) to element1
-                    }
-                }
-            }
-            for (let wifiselected = wifiListModel.count - 1; wifiselected >= 0; wifiselected--) {
-                // guilty until innocent ahh style
-                wifiListModel.setProperty(wifiselected, "connected", false)
-                if (wifiListModel.get(wifiselected).bssid === quickControls.wifistat.bssid) {
-                    wifiListModel.setProperty(wifiselected, "connected", true);
-                    wifiListModel.move(wifiselected, 0, 1)
-                    // what if edge cases, someone has 2 wifi cards!? then they can connect 2 wifis at the same time!?!? so I won't break
-                }
-            }
-
-            /* debugging stuff
-            let debugList = [];
-            for (let i = 0; i < wifiListModel.count; i++) {
-                let item = wifiListModel.get(i);
-                debugList.push({
-                    "ssid": item.ssid,
-                    "bssid": item.bssid,
-                    "signal": item.signal,
-                    "security": item.security,
-                    "connected": item.connected,
-                    "removing": item.removing
-                });
-            }
-            console.log("--- CURRENT WIFI MODEL LOG ---");
-            console.log(JSON.stringify(debugList, null, 2));
-            console.log("------------------------------");
-            */
-
-        } catch(e) {
-            console.log("Sum Ting Wong, Hoo Lee Fuk: [" + e + "]"); // dark joke, asiana airlines 214
-        }
     }
 
     ColumnLayout {
@@ -244,6 +152,7 @@ id: fullPopup
                     }
                 }
                 onClicked: {
+                    // this is more reliable
                     for (let i = notifListView.count - 1; i >= 0; --i) {
                         win11Notifications.close(win11Notifications.index(i, 0))
                     }
@@ -263,6 +172,7 @@ id: fullPopup
 
             property bool userReading: true
 
+            /*
             MouseArea { // use MouseArea so we could have xtra sensivity (just need your mouse)
                 anchors.fill: parent
                 propagateComposedEvents: true
@@ -276,6 +186,11 @@ id: fullPopup
                 onReleased: (mouse) => { mouse.accepted = false }
                 onClicked: (mouse) => { mouse.accepted = false }
                 onDoubleClicked: (mouse) => { mouse.accepted = false }
+            }
+            */
+            // well this is better...
+            HoverHandler {
+                id: notifhover
             }
 
             PlasmaComponents.ScrollView {
@@ -293,7 +208,7 @@ id: fullPopup
                     Layout.fillWidth: true
 
                     displaced: Transition {
-                        NumberAnimation { properties: "y"; duration: 250; easing.type: Easing.OutCubic }
+                        NumberAnimation { properties: "y"; duration: 250; easing.type: Easing.InOutCirc }
                     }
 
                     add: Transition {
@@ -310,8 +225,8 @@ id: fullPopup
                         target: win11Notifications
 
                         function onRowsInserted(parentIndex, first, last) {
-                            if (!notifDisplay.userReading && !notifListView.atYBeginning) { // now i know more properties
-                                notifListView.positionViewAtBeginning() // so we have (M)anims (3b1b) // no we didn't
+                            if (!notifhover.hovered && !notifListView.atYBeginning) { // now i know more properties
+                                notifListView.positionViewAtBeginning() // this instantly shoots us to the top!?
                             }
                         }
                     }
@@ -320,17 +235,20 @@ id: fullPopup
                     section.property: "applicationName"
                     section.criteria: ViewSection.FullString
                     section.delegate: Component {
-                        Item {
+                        RowLayout {
                             width: ListView.view.width
                             height: Kirigami.Units.gridUnit * 2
+                            //margin: Kirigami.Units.gridUnit
 
                             PlasmaComponents.Label {
                                 text: section
                                 font.bold: true
+                                opacity: 0.8
+                                Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+                            }
+                            Kirigami.Separator { // for your readablity
+                                Layout.fillWidth: true
                                 opacity: 0.6
-                                anchors.verticalCenter: parent.verticalCenter
-                                anchors.left: parent.left
-                                anchors.leftMargin: Kirigami.Units.gridUnit
                             }
                         }
                     }
@@ -345,7 +263,7 @@ id: fullPopup
                         property var imgURL: (model.urls && model.urls.length > 0) ? model.urls[0].toString() : ""
 
                         height: {
-                            var shortHeight = 145
+                            var shortHeight = appletroot.toastheight
                             var thumbHeight = 375
                             var noExpandHeight =  (imgURL !== "" && imgURL !== undefined) ? thumbHeight : shortHeight
                             return Math.max(contents.implicitHeight + Kirigami.Units.largeSpacing * 2, noExpandHeight)
@@ -410,7 +328,7 @@ id: fullPopup
                                         height: parent.height
 
 
-                                        source: (imgURL !== "" && imgURL !== undefined) ? imgURL : "file:///home/itskhang/Pictures/neon.logo.png"
+                                        source: (imgURL !== "" && imgURL !== undefined) ? imgURL : ""
                                         visible: (imgURL !== "" && imgURL !== undefined)
                                         fillMode: Image.PreserveAspectCrop
                                     }
@@ -425,7 +343,7 @@ id: fullPopup
                                         width: parent.width
                                         height: parent.height
                                         id: spectacleThumb // mfer really used Spectacle for this
-                                        source: (imgURL !== "" && imgURL !== undefined) ? imgURL : "file:///home/itskhang/Pictures/neon.logo.png"
+                                        source: (imgURL !== "" && imgURL !== undefined) ? imgURL : ""
                                         visible: (imgURL !== "" && imgURL !== undefined)
                                         fillMode: Image.PreserveAspectFit // you can see your thumbnails fully
                                     }
@@ -569,9 +487,20 @@ id: fullPopup
 
             // this shi too complex, i am adding bluetooth page in the future so need a function to switch page
             function switchPageto(page) {
-                if (mainLayout.quickpage === mainLayout.bufferpage) return;
+                if (mainLayout.quickpage === page) return;
                 mainLayout.bufferpage = page;
                 mainLayout.quickpage = "";
+            }
+
+            function changePageP2(running, object) {
+                if (!running && object.opacity === 0 && mainLayout.bufferpage !== "") { 
+                    mainLayout.quickpage = mainLayout.bufferpage
+                    mainLayout.bufferpage = "" 
+                }
+            }
+
+            Component.onCompleted: {
+                //mainLayout.quickpage = "main"
             }
 
             NetworkPg {
@@ -583,7 +512,7 @@ id: fullPopup
                 opacity: mainLayout.quickpage === "wifi" ? 1 : 0
                 height: parent.height
                 width: parent.width
-                Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.Linear; onRunningChanged: if (!running && quickControls.opacity === 0 && mainLayout.bufferpage !== "") { mainLayout.quickpage = mainLayout.bufferpage; mainLayout.bufferpage = "" } } }
+                Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.Linear; onRunningChanged: { quickpages.changePageP2(running, networkPage) } } }
                 x: mainLayout.quickpage === "wifi" ? 0 : fullPopup.width
                 Behavior on x {
                     NumberAnimation {
@@ -600,7 +529,7 @@ id: fullPopup
                 opacity: mainLayout.quickpage === "sound" ? 1 : 0
                 height: parent.height
                 width: parent.width
-                Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.Linear; onRunningChanged: if (!running && quickControls.opacity === 0 && mainLayout.bufferpage !== "") { mainLayout.quickpage = mainLayout.bufferpage; mainLayout.bufferpage = "" } } }
+                Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.Linear; onRunningChanged: { quickpages.changePageP2(running, volumePage) } } }
                 x: mainLayout.quickpage === "sound" ? 0 : fullPopup.width
                 Behavior on x {
                     NumberAnimation {
@@ -617,7 +546,7 @@ id: fullPopup
                 opacity: mainLayout.quickpage === "bluetooth" ? 1 : 0
                 height: parent.height
                 width: parent.width
-                Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.Linear; onRunningChanged: if (!running && quickControls.opacity === 0 && mainLayout.bufferpage !== "") { mainLayout.quickpage = mainLayout.bufferpage; mainLayout.bufferpage = "" } } }
+                Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.Linear; onRunningChanged: { quickpages.changePageP2(running, btPage) } } }
                 x: mainLayout.quickpage === "bluetooth" ? 0 : fullPopup.width
                 Behavior on x {
                     NumberAnimation {
@@ -634,7 +563,7 @@ id: fullPopup
                 opacity: mainLayout.quickpage === "nightlight" ? 1 : 0
                 height: parent.height
                 width: parent.width
-                Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.Linear; onRunningChanged: if (!running && quickControls.opacity === 0 && mainLayout.bufferpage !== "") { mainLayout.quickpage = mainLayout.bufferpage; mainLayout.bufferpage = "" } } }
+                Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.Linear; onRunningChanged: { quickpages.changePageP2(running, nightlightPage) } } }
                 x: mainLayout.quickpage === "nightlight" ? 0 : fullPopup.width
                 Behavior on x {
                     NumberAnimation {
@@ -648,7 +577,7 @@ id: fullPopup
                 id: quickControls
                 visible: opacity > 0
                 opacity: mainLayout.quickpage === "main" ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.Linear; onRunningChanged: if (!running && quickControls.opacity === 0 && mainLayout.bufferpage !== "") { mainLayout.quickpage = mainLayout.bufferpage; mainLayout.bufferpage = "" } } }
+                Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.Linear; onRunningChanged: { quickpages.changePageP2(running, quickControls) } } }
                 x: mainLayout.quickpage === "main" ? 0 : -fullPopup.width
                 height: parent.height
                 width: parent.width

@@ -31,29 +31,20 @@ PlasmoidItem {
         showExpired: true
         showDismissed: true
         showJobs: true
-        onRowsInserted: (parent, first, last) => {
-            let updated = [...root.activeIds]
-            for (let i = first; i <= last; ++i) {
-                const idx = win11Notifications.index(i, 0, parent)
-                const id = win11Notifications.data(idx, NotificationManager.Notifications.NotificationIdRole)
-                if (id !== undefined && !updated.includes(id)) {
-                    updated.push(id)
-                }
-            }
-            root.activeIds = updated // Reassign to trigger bindings!
-        }
-
-        // 3. Remove cleared IDs right before the rows vanish from the model
+        // throw the toast away if it got rmed
         onRowsAboutToBeRemoved: (parent, first, last) => {
-            const removed = new Set()
             for (let i = first; i <= last; ++i) {
-                const idx = win11Notifications.index(i, 0, parent)
-                removed.add(win11Notifications.data(idx, NotificationManager.Notifications.NotificationIdRole))
-            }
-            root.activeIds = root.activeIds.filter(id => !removed.has(id))
-        }
+                const idx = win11Notifications.index(i, 0, parent);
+                const removedId = win11Notifications.data(idx, NotificationManager.Notifications.IdRole);
 
-        onModelReset: root.activeIds = []
+                console.log(removedId, idx)
+                notifManager.throwToast(removedId);
+            }
+        }
+    }
+
+    onExpandedChanged: {
+        if (root.expanded) notifManager.throwAllToasts()
     }
 
     NotifManager {
@@ -67,7 +58,7 @@ PlasmoidItem {
         model: win11Notifications
         delegate: Item {
             Component.onCompleted: {
-                if (onTaskbar && !root.expanded) createToast(model);
+                if (onTaskbar && !root.expanded) createToast(model, model.notificationId);
                 
                 /*
                 console.log("--- Obj property ---");
@@ -253,13 +244,13 @@ PlasmoidItem {
     }
 
     // function for spawning notif
-    function createToast(model) {
+    function createToast(model, index = 0) {
         var component = Qt.createComponent("Toasty.qml");
 
         Qt.callLater(function() {
             if (component.status === Component.Ready) {
                 // take all shit in
-                var toast = component.createObject(null, { "model": model, "popdirection": Plasmoid.configuration.toastdirection, "activeIds": Qt.binding(() => { return root.activeIds }), "baseHeight": toastheight, "notifWidth": toastwidth });
+                var toast = component.createObject(null, { "notifIndex": index, "model": model, "popdirection": Plasmoid.configuration.toastdirection, "activeIds": Qt.binding(() => { return root.activeIds }), "baseHeight": toastheight, "notifWidth": toastwidth });
 
                 if (toast !== null) {
                     notifManager.regToast(toast); //register so we can calculate y

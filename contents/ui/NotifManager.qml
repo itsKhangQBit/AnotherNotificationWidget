@@ -12,9 +12,30 @@ QtObject {
     property real screenGeometry: 1920
     property var bottomPanel: true
 
+    function throwAllToasts() { // throw all into tras- no no, into the expanded popup
+        // mkcopy for reliability
+        toastList.slice().forEach((toast) => {
+            console.log("throwtoast")
+            if (toast && typeof toast.destroyme === "function") {
+                toast.destroyme();
+            }
+        });
+    }
+
     function regToast(toast) {
         toastList.push(toast);
         updateToast();
+    }
+
+    function throwToast(toastId) {
+        for (let i = 0; i < toastList.length; ++i) {
+            let toast = toastList[i];
+            console.log(toast.notifIndex, toastId)
+            if (toast && toast.notifIndex === toastId) {
+                toast.destroyme();
+                break; // Mỗi ID là duy nhất nên tìm thấy là dừng vòng lặp luôn
+            }
+        }
     }
 
     function unregToast(toast) {
